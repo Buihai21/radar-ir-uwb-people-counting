@@ -1,0 +1,6 @@
+﻿Chỉ số đánh giá,Mô hình Gốc (Standard Argmax),Sau Hiệu Chuẩn Ngưỡng (Calibrated Cutoffs),Mức cải thiện
+Top-1 Exact Accuracy (Độ chính xác tuyệt đối),58.69%,60.33%,+1.64%
+Tolerance ±1 Accuracy (Dung sai ±1 người),95.44%,96.21%,+0.77%
+Tolerance ±2 Accuracy (Dung sai ±2 người),99.33%,99.49%,+0.15%
+Macro Average F1-Score,0.6278,0.6299,+0.0021
+Weighted Average F1-Score,0.5940,0.6028,+0.0088

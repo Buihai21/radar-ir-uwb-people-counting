@@ -1,0 +1,4 @@
+﻿Mức dung sai cho phép,Số mẫu nhận diện đúng,Tổng số mẫu,Độ chính xác (%)
+Chính xác tuyệt đối Top-1 (Sai số 0 người),1177,1951,60.33
+Dung sai chấp nhận sai lệch ±1 người,1877,1951,96.21
+Dung sai chấp nhận sai lệch ±2 người,1941,1951,99.49

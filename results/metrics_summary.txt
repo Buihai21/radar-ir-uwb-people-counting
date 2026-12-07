@@ -1,0 +1,35 @@
+BÁO CÁO KẾT QUẢ TỐI ƯU HÓA MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI)
+============================================================
+Top-1 Accuracy:       58.69%
+Tolerance ±1 Accuracy: 95.44%
+Best Val Loss:         0.7007
+
+Classification Report:
+              precision    recall  f1-score   support
+
+     0 người     0.8093    0.8626    0.8351       182
+     1 người     0.7632    0.7513    0.7572       193
+     2 người     0.5841    0.6389    0.6103       288
+     3 người     0.5088    0.3816    0.4361       304
+     4 người     0.3904    0.4743    0.4283       428
+     5 người     0.6746    0.6115    0.6415       556
+
+    accuracy                         0.5869      1951
+   macro avg     0.6217    0.6200    0.6181      1951
+weighted avg     0.5944    0.5869    0.5876      1951
+
+
+Confusion Matrix:
+[[157  16   9   0   0   0]
+ [ 31 145  17   0   0   0]
+ [  5  27 184  55  13   4]
+ [  1   0  71 116 104  12]
+ [  0   1  28  48 203 148]
+ [  0   1   6   9 200 340]]
+
+============================================================
+KẾT QUẢ SAU KHI HIỆU CHUẨN NGƯỠNG TỐI ƯU (THRESHOLD CALIBRATION):
+============================================================
+Calibrated Top-1 Accuracy:       60.79% (Tăng +2.10%)
+Calibrated Tolerance ±1 Accuracy: 95.64% (Tăng +0.21%)
+Bộ ngưỡng cắt tối ưu:            [0.6694, 1.3038, 2.5853, 3.355, 4.173]
