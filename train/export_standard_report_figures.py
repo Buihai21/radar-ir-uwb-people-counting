@@ -2,10 +2,10 @@
 """
 Export verified 300 DPI report figures computed 100% from real data files:
   - results/oof_probs.npy + data/cache/processed_dataset.npz ->
-      1. figure/ma_tran_nham_lan_tuyet_doi.png (Plain Argmax OOF Confusion Matrix)
+      1. figure/ma_tran_nham_lan_argmax.png    (Plain Argmax OOF Confusion Matrix)
       2. figure/bang_chi_so_danh_gia.png       (Plain Argmax Precision / Recall / F1-Score)
   - results/history.csv ->
-      3. figure/duong_cong_huan_luyen.png      (5-Fold Mean ± Std Training Curves with Val Top-1)
+      3. figure/duong_cong_huan_luyen.png      (5-Fold Mean ± Std + Per-Fold Val Loss Curves)
 
 Zero hardcoded arrays, zero calibration, bilingual Vietnamese + English labels.
 """
@@ -93,7 +93,7 @@ def export_fig_cm_argmax(y, preds):
         fontsize=11.2, fontweight='bold', pad=22
     )
 
-    safe_savefig(fig, os.path.join(OUTPUT_DIR, 'ma_tran_nham_lan_tuyet_doi.png'))
+    safe_savefig(fig, os.path.join(OUTPUT_DIR, 'ma_tran_nham_lan_argmax.png'))
 
 
 def export_fig_classification_bar(y, preds):
@@ -182,9 +182,9 @@ def export_fig_training_curves_from_csv(history_csv_path):
     best_epoch = int(epochs_range[best_idx])
     best_val_loss_mean = float(va_loss_m[best_idx])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.6), dpi=300)
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(20.2, 5.8), dpi=300)
 
-    # Panel trái: Loss
+    # Panel 1: Loss trung bình 5 fold (căn đến epoch chung ngắn nhất)
     ax1.plot(epochs_range, tr_loss_m, label='Train Loss (Hàm mất mát huấn luyện)', color='#1976D2', linewidth=2.2)
     ax1.fill_between(epochs_range, tr_loss_m - tr_loss_s, tr_loss_m + tr_loss_s, color='#1976D2', alpha=0.15)
     ax1.plot(epochs_range, va_loss_m, label='Val Loss (Hàm mất mát kiểm định)', color='#D32F2F', linewidth=2.2)
@@ -193,38 +193,87 @@ def export_fig_training_curves_from_csv(history_csv_path):
     ax1.axvline(best_epoch, color='#D97706', linestyle='--', linewidth=1.6)
     ax1.scatter([best_epoch], [best_val_loss_mean], color='#D97706', s=65, zorder=5)
     ax1.annotate(
-        f'Best epoch: {best_epoch}\n(Val Loss TB thấp nhất = {best_val_loss_mean:.4f})',
+        f'Best epoch (trung bình 5 fold): {best_epoch}\n(Val Loss TB = {best_val_loss_mean:.4f})',
         xy=(best_epoch, best_val_loss_mean),
-        xytext=(min(best_epoch + 2, max(1, min_epochs - 14)), best_val_loss_mean + max(0.18, float(va_loss_s[best_idx]))),
+        xytext=(min(best_epoch + 2, max(1, min_epochs - 18)), best_val_loss_mean + max(0.22, float(va_loss_s[best_idx]))),
         arrowprops=dict(arrowstyle='->', color='#B45309', lw=1.3),
-        fontsize=8.8, fontweight='bold', color='#78350F',
+        fontsize=8.3, fontweight='bold', color='#78350F',
         bbox=dict(boxstyle='round,pad=0.3', fc='#FEF3C7', ec='#F59E0B', lw=1.0)
     )
-    ax1.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.5, fontweight='bold')
-    ax1.set_ylabel('Loss (Hàm mất mát)', fontsize=10.5, fontweight='bold')
-    ax1.set_title(f'Hàm Mất Mát (Loss) — Trung bình {n_folds} fold ± độ lệch chuẩn', fontsize=11.2, fontweight='bold')
+    ax1.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.2, fontweight='bold')
+    ax1.set_ylabel('Loss (Hàm mất mát)', fontsize=10.2, fontweight='bold')
+    ax1.set_title(f'Hàm Mất Mát — TB {n_folds} fold ± ĐLC (đến ep {min_epochs})', fontsize=10.8, fontweight='bold')
     ax1.grid(True, linestyle=':', alpha=0.6)
-    ax1.legend(fontsize=8.8, loc='upper right')
+    ax1.legend(fontsize=8.2, loc='upper right')
 
-    # Panel phải: Accuracy (Val Top-1 bắt buộc là đường chính; Val ±1 là đường phụ nét đứt)
-    ax2.plot(epochs_range, tr_acc_m, label='Train Top-1 Acc (Độ chính xác tuyệt đối huấn luyện)', color='#388E3C', linewidth=2.2)
+    # Panel 2: Accuracy trung bình 5 fold
+    ax2.plot(epochs_range, tr_acc_m, label='Train Top-1 Acc (Huấn luyện)', color='#388E3C', linewidth=2.2)
     ax2.fill_between(epochs_range, np.clip(tr_acc_m - tr_acc_s, 0, 100), np.clip(tr_acc_m + tr_acc_s, 0, 100), color='#388E3C', alpha=0.14)
-    ax2.plot(epochs_range, va_acc_m, label='Val Top-1 Acc (Độ chính xác tuyệt đối kiểm định)', color='#1976D2', linewidth=2.2)
+    ax2.plot(epochs_range, va_acc_m, label='Val Top-1 Acc (Kiểm định)', color='#1976D2', linewidth=2.2)
     ax2.fill_between(epochs_range, np.clip(va_acc_m - va_acc_s, 0, 100), np.clip(va_acc_m + va_acc_s, 0, 100), color='#1976D2', alpha=0.14)
     ax2.plot(epochs_range, va_tol_m, label='Val Dung sai ±1 (chỉ số phụ)', color='#7B1FA2', linewidth=1.8, linestyle='--')
     ax2.fill_between(epochs_range, np.clip(va_tol_m - va_tol_s, 0, 100), np.clip(va_tol_m + va_tol_s, 0, 100), color='#7B1FA2', alpha=0.10)
 
     ax2.axvline(best_epoch, color='#D97706', linestyle='--', linewidth=1.4, alpha=0.8)
-    ax2.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.5, fontweight='bold')
-    ax2.set_ylabel('Độ chính xác / Accuracy (%)', fontsize=10.5, fontweight='bold')
-    ax2.set_title(f'Độ Chính Xác (Accuracy) — Trung bình {n_folds} fold ± độ lệch chuẩn', fontsize=11.2, fontweight='bold')
+    ax2.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.2, fontweight='bold')
+    ax2.set_ylabel('Độ chính xác / Accuracy (%)', fontsize=10.2, fontweight='bold')
+    ax2.set_title(f'Độ Chính Xác — TB {n_folds} fold ± ĐLC (đến ep {min_epochs})', fontsize=10.8, fontweight='bold')
     ax2.set_ylim(0, 104)
     ax2.grid(True, linestyle=':', alpha=0.6)
-    ax2.legend(fontsize=8.5, loc='lower right')
+    ax2.legend(fontsize=8.2, loc='lower right')
 
-    fig.suptitle(f'Đường Cong Huấn Luyện — Trung bình {n_folds} fold ± độ lệch chuẩn (căn đến Epoch chung {min_epochs})',
-                 fontsize=12.5, fontweight='bold', y=0.99)
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    # Panel 3: Val Loss từng fold riêng (đến đúng epoch dừng của từng fold)
+    fold_colors = ['#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED']
+    stop_parts = []
+    for idx_f, f_id in enumerate(folds):
+        df_f = df[df['fold'] == f_id].sort_values('epoch')
+        ep_f = df_f['epoch'].values
+        vl_f = df_f['val_loss'].values
+        col_f = fold_colors[idx_f % len(fold_colors)]
+
+        best_i = int(np.argmin(vl_f))
+        best_ep_f = int(ep_f[best_i])
+        best_vl_f = float(vl_f[best_i])
+        stop_ep_f = int(ep_f[-1])
+        stop_vl_f = float(vl_f[-1])
+        stop_parts.append((int(f_id), stop_ep_f))
+
+        ax3.plot(ep_f, vl_f, color=col_f, linewidth=1.5, alpha=0.9,
+                 label=f'Fold {int(f_id)} (best ep {best_ep_f}, dừng ep {stop_ep_f})')
+        ax3.scatter([best_ep_f], [best_vl_f], color=col_f, marker='o', s=45, zorder=5, edgecolors='white', linewidths=0.7)
+        ax3.scatter([stop_ep_f], [stop_vl_f], color=col_f, marker='X', s=52, zorder=5, edgecolors='white', linewidths=0.5)
+
+    # Nhóm chú thích các fold dừng cùng epoch (ví dụ Fold 4/5 dừng ep 40)
+    by_stop = {}
+    for fid, sep in stop_parts:
+        by_stop.setdefault(sep, []).append(str(fid))
+    ordered_stops = []
+    seen_sep = set()
+    for fid, sep in stop_parts:
+        if sep not in seen_sep:
+            seen_sep.add(sep)
+            fids_lbl = "/".join(by_stop[sep])
+            ordered_stops.append(f"Fold {fids_lbl} dừng ep {sep}")
+    stop_note = ", ".join(ordered_stops)
+
+    ax3.axvline(min_epochs, color='#64748B', linestyle=':', linewidth=1.2, alpha=0.8)
+    ax3.set_xlabel('Epoch (Lượt duyệt dữ liệu — toàn bộ đến lúc dừng)', fontsize=10.2, fontweight='bold')
+    ax3.set_ylabel('Val Loss (Hàm mất mát kiểm định)', fontsize=10.2, fontweight='bold')
+    ax3.set_title('Val Loss Từng Fold Riêng (● Best epoch | × Dừng sớm)', fontsize=10.8, fontweight='bold')
+    ax3.grid(True, linestyle=':', alpha=0.6)
+    ax3.legend(fontsize=7.9, loc='upper right')
+    ax3.text(
+        0.5, -0.22,
+        stop_note,
+        transform=ax3.transAxes,
+        ha='center', va='top', fontsize=8.3, color='#334155', fontweight='bold'
+    )
+
+    fig.suptitle(
+        f'Đường Cong Huấn Luyện — Trung bình {n_folds} fold (đến ep {min_epochs}) & Val Loss Từng Fold Đến Lúc Dừng',
+        fontsize=12.8, fontweight='bold', y=0.99
+    )
+    plt.tight_layout(rect=[0, 0.04, 1, 0.94])
     safe_savefig(fig, os.path.join(OUTPUT_DIR, 'duong_cong_huan_luyen.png'))
 
 

@@ -8,6 +8,7 @@ khử nhiễu nền tĩnh liên tục -> cắt cửa sổ -> chuẩn hóa -> lư
 import os
 import sys
 import glob
+import json
 import numpy as np
 import pandas as pd
 
@@ -85,6 +86,11 @@ def slice_sliding_windows(
     """
     num_frames, num_bins = denoised_matrix.shape
     windows = []
+
+    # Kiểm tra miền hợp lệ và cảnh báo khi số bins khác chuẩn (903)
+    assert 800 <= num_bins <= 1000, f"Số range bins bất thường: {num_bins} (ngoài khoảng hợp lệ [800, 1000])"
+    if num_bins != target_bins:
+        print(f"  [CẢNH BÁO] Số range bins ({num_bins}) khác chuẩn target_bins ({target_bins}); đang cắt/đệm tự động.")
 
     # Cắt hoặc đệm số range bins về đúng target_bins chuẩn
     if num_bins >= target_bins:
@@ -209,14 +215,19 @@ def process_and_cache_dataset(
     file_ids_arr = np.array(file_id_list, dtype=np.int32) # [N]
 
     os.makedirs(os.path.dirname(cache_file), exist_ok=True)
+    file_meta_json = json.dumps(file_metadata, ensure_ascii=False)
     np.savez_compressed(
         cache_file,
         X=X_arr,
         y=y_arr,
         file_ids=file_ids_arr,
         classes=np.array(selected_classes),
-        class_labels=np.array(config.CLASS_LABELS)
+        class_labels=np.array(config.CLASS_LABELS),
+        file_meta=np.array(file_meta_json)
     )
+    meta_json_path = os.path.join(data_dir, "metadata.json")
+    with open(meta_json_path, "w", encoding="utf-8") as mf:
+        json.dump(file_metadata, mf, indent=2, ensure_ascii=False)
 
     print("\n" + "=" * 70)
     print("HOÀN THÀNH TIỀN XỬ LÝ & ĐÓNG GÓI CACHE SẴN SÀNG HUẤN LUYỆN")

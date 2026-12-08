@@ -14,10 +14,16 @@ try:
     DEFAULT_FPS = getattr(config, 'FPS', 20.0)
     DEFAULT_MIN_AREA = getattr(config, 'RADAR_MIN_AREA', 0.2)
     DEFAULT_MAX_AREA = getattr(config, 'RADAR_MAX_AREA', 6.0)
+    DEFAULT_BAUD_RATE = getattr(config, 'BAUD_RATE', 9600)
+    BINS_PER_METER = getattr(config, 'BINS_PER_METER', 155.52)
+    TARGET_BINS = getattr(config, 'TARGET_BINS', 903)
 except Exception:
     DEFAULT_FPS = 20.0
     DEFAULT_MIN_AREA = 0.2
     DEFAULT_MAX_AREA = 6.0
+    DEFAULT_BAUD_RATE = 9600
+    BINS_PER_METER = 155.52
+    TARGET_BINS = 903
 
 logging.basicConfig(format="%(asctime)s-%(levelname)s-%(message)s", level=logging.INFO)
 
@@ -44,7 +50,7 @@ class RADAR_CFG(object):
         try:
             self.ser = serial.Serial(
                 port=self.port,
-                baudrate=9600,
+                baudrate=DEFAULT_BAUD_RATE,
                 timeout=1.0,
                 parity=serial.PARITY_NONE,
                 stopbits=serial.STOPBITS_ONE,
@@ -107,7 +113,11 @@ class RADAR_CFG(object):
         return concat_str + hex_end
 
     def _Get_No_data(self) -> int:
-        return (int((self.max_area - self.min_area) * 155.52 + 0.5638) + 1) * 4 + 23
+        if np.isclose(self.min_area, DEFAULT_MIN_AREA) and np.isclose(self.max_area, DEFAULT_MAX_AREA):
+            num_bins = TARGET_BINS
+        else:
+            num_bins = int((self.max_area - self.min_area) * BINS_PER_METER + 0.5638) + 1
+        return num_bins * 4 + 23
 
     def _Set_down_conversion(self, down_conver: bool) -> None:
         val_str = '7D50101300000001' if down_conver else '7D50101300000000'
@@ -145,7 +155,7 @@ class RADAR_CFG(object):
         crc = 0
         for i in range(len(byte_array)):
             crc = operator.xor(crc, byte_array[i])
-        hex_crc = crc.to_bytes((crc.bit_length() + 7) // 8, 'little').hex()
+        hex_crc = crc.to_bytes(max(1, (crc.bit_length() + 7) // 8), 'little').hex()
         return hex_crc + '7E'
 
     def _to_little(self, val: Any) -> Any:
@@ -154,11 +164,12 @@ class RADAR_CFG(object):
         return ''.join(format(x, '02x') for x in little_hex)
 
     def _dis_done(self, hex_str: Any) -> None:
-        if hex_str == '7d106d7e':
-            logging.info(f"Command {self.name_process[self.idx_process]} is done!")
-        else:
-            logging.info(f"Command {self.name_process[self.idx_process]} response: {hex_str}")
+        cmd_name = self.name_process[self.idx_process] if self.idx_process < len(self.name_process) else f"cmd_{self.idx_process}"
         self.idx_process += 1
+        if hex_str == '7d106d7e':
+            logging.info(f"Command {cmd_name} is done!")
+        else:
+            raise RuntimeError(f"Radar command '{cmd_name}' failed: expected '7d106d7e', got '{hex_str}'")
 
     def ser_stop(self) -> None:
         tx = bytes.fromhex("7D501010000000000000002D7E")
@@ -173,7 +184,17 @@ class RADAR_CFG(object):
         self._dis_done(a.hex())
 
     def read_raw(self, read_b: Any) -> npt.NDArray[np.float32]:
-        input_string = read_b[23:]
+        if not read_b or len(read_b) < 23:
+            return np.array([], dtype=np.float32)
+        # Kiểm tra byte đồng bộ đầu header (0x7D); nếu lệch thì quét tìm byte đồng bộ
+        start_idx = 0
+        if read_b[0] != 0x7D:
+            sync_pos = read_b.find(b'\x7d')
+            if sync_pos == -1 or len(read_b) - sync_pos < 23:
+                logging.warning("Không tìm thấy byte đồng bộ 0x7D trong gói dữ liệu radar.")
+                return np.array([], dtype=np.float32)
+            start_idx = sync_pos
+        input_string = read_b[start_idx + 23:]
         output = []
         for i in range(int(len(input_string) / 4)):
             byte_array = input_string[i * 4:i * 4 + 4]
@@ -182,6 +203,3 @@ class RADAR_CFG(object):
             float_data = struct.unpack('!f', bytes.fromhex(invert_hex))[0]
             output.append(float_data)
         return np.array(output, dtype=np.float32)
-
-    def shift_frame(self, X: npt.NDArray[np.float32], new_x: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
-        return np.vstack((X[1:, :], new_x[np.newaxis, :]))

@@ -467,7 +467,7 @@ s8 = setup_content_slide(
 
 add_rect(s8, 0.55, 1.40, 5.55, 2.40, LIGHT_TEAL, TEAL, 1.3, rounded=True)
 add_textbox(s8, 0.78, 1.52, 5.1, 0.35, "CHUẨN HÓA Z-SCORE ĐỘC LẬP TỪNG CỬA SỔ", font_size=11.5, bold=True, color=TEAL)
-add_textbox(s8, 0.78, 1.98, 5.1, 0.75, "X_norm  =  (X − μ) / (σ + 10⁻⁶)", font_size=19, bold=True, color=NAVY)
+add_textbox(s8, 0.78, 1.98, 5.1, 0.75, "X_norm = (X − μ) / σ\n(chỉ chia khi σ > 10⁻⁶, ngược lại chỉ trừ μ)", font_size=14.5, bold=True, color=NAVY)
 add_textbox(s8, 0.78, 2.85, 5.1, 0.85,
             "Đưa phân phối mỗi cửa sổ 40×903 về kỳ vọng μ = 0, độ lệch chuẩn σ = 1.\n"
             "Giảm phụ thuộc suy hao cự ly 1/r⁴, giúp hàm mất mát hội tụ ổn định.",
@@ -502,7 +502,7 @@ add_picture_fit(s9, os.path.join(ASSETS_DIR, "image13.jpeg"), 0.55, 1.32, 12.23,
 
 highlights_s9 = [
     ("Stem bất đối xứng 3×7", "Phù hợp ma trận dẹt 40×903, bao quát tốt trục cự ly 903 ô.", BLUE),
-    ("4 khối thặng dư ResBlock", "Kênh 32 → 64 → 128 → 128; giữ 5×112 ở Stage 3–4 để giữ trục thời gian.", TEAL),
+    ("4 khối thặng dư ResBlock", "Kênh 32 → 64 → 128 → 128; hai khối cuối không pool thêm, giữ nguyên 5×112 (Block 3–4).", TEAL),
     ("Gọn nhẹ: 914.894 tham số", "Dưới 1 triệu tham số (~3.6 MB), hạn chế quá khớp trên 1.951 mẫu.", AMBER)
 ]
 for i, (h, d, c) in enumerate(highlights_s9):
@@ -555,7 +555,8 @@ s11 = setup_content_slide(
     "Chia Fold Theo Nhóm Tệp Đo (StratifiedGroupKFold) & Siêu Tham Số",
     "Slide 11 / 18",
     "Để tránh rò rỉ dữ liệu (Data Leakage) do chồng lấp 50%, em dùng StratifiedGroupKFold (5 fold, seed 42) nhóm chặt theo 25 tệp đo độc lập.\n"
-    "Mô hình được huấn luyện trên GPU RTX 3050 với hàm mất mát thứ tự OrdinalCrossEntropyLoss (center 0.94), trọng số lớp căn bậc hai, bộ tối ưu AdamW (lr 7e-4), lịch học CosineAnnealingLR, Batch Size 32 và dừng sớm Early Stopping (patience 35).",
+    "Mô hình được huấn luyện trên GPU RTX 3050 với hàm mất mát thứ tự OrdinalCrossEntropyLoss (center 0.94; lớp biên 0 và 5 nhận 0,97 do không có lân cận một phía 0,94 + 0,03), trọng số lớp căn bậc hai, bộ tối ưu AdamW (lr 7e-4, weight_decay 1e-4), lịch học CosineAnnealingLR, Batch Size 32 và dừng sớm Early Stopping (patience 35). "
+    "Tăng cường dữ liệu (augmentation) trên từng batch: nhiễu Gaussian σ=0,012, co giãn biên độ 0,92–1,08, trượt thời gian ±2 frame; gradient clip ở 2,0; AdamW weight_decay=10⁻⁴. Do dừng sớm ở epoch 40–71, LR thực tế khi dừng còn ~3–5×10⁻⁴, chưa anneal tới η_min = 10⁻⁶.",
     "~60 giây"
 )
 
@@ -577,7 +578,7 @@ add_table_styled(
         ["Hàm mất mát (Loss)", "OrdinalCrossEntropyLoss (center = 0.94, lân cận = 0.03)"],
         ["Cân bằng lớp", "Trọng số √(nghịch đảo tần suất lớp)"],
         ["Bộ tối ưu (Optimizer)", "AdamW (lr = 7×10⁻⁴, weight_decay = 10⁻⁴)"],
-        ["Lịch học (Scheduler)", "CosineAnnealingLR (giảm theo cosin, η_min = 10⁻⁶)"],
+        ["Lịch học (Scheduler)", "CosineAnnealingLR (T_max=100; dừng sớm ep 40–71 nên LR còn ~3–5×10⁻⁴, chưa tới η_min = 10⁻⁶)"],
         ["Lô & Dừng sớm", "Batch Size = 32 | Tối đa 100 Epoch | Patience = 35"]
     ],
     col_widths=[2.05, 3.50], font_size=11.3
@@ -593,7 +594,7 @@ s12 = setup_content_slide(
     "Slide 12 / 18",
     "Tại đầu ra của mô hình, quy tắc dự đoán duy nhất trong toàn bộ hệ thống là argmax (chọn lớp có xác suất cao nhất) trực tiếp trên đầu ra của hàm Softmax (chuẩn hóa thành xác suất).\n"
     "Hệ thống hoàn toàn không dùng bất kỳ bộ ngưỡng hậu xử lý nào, không dùng ngưỡng tích lũy, không dùng ngưỡng cắt thứ tự và không dùng hệ số nhân lớp.\n"
-    "Lý do lựa chọn thiết kế này rất rõ ràng: vì toàn bộ 1.951 mẫu đều nằm trong đánh giá ngoài fold OOF và chưa có một tập kiểm thử độc lập tách rời, việc tối ưu thêm ngưỡng hậu xử lý trên OOF dễ gây quá khớp tập kiểm định và làm tăng ảo chỉ số. Giữ nguyên quy tắc argmax thuần giúp kết quả hoàn toàn minh bạch, dễ tái lập từ trọng số mạng và đơn giản khi triển khai thực tế.",
+    "Lý do lựa chọn thiết kế này rất rõ ràng: vì toàn bộ 1.951 mẫu đều nằm trong đánh giá ngoài fold OOF và chưa có một tập kiểm thử độc lập tách rời, việc tối ưu thêm ngưỡng hậu xử lý trên OOF dễ gây quá khớp tập kiểm định và làm tăng ảo chỉ số. Giữ nguyên quy tắc argmax thuần giúp kết quả hoàn toàn minh bạch, dễ tái lập từ trọng số mạng và đơn giản khi triển khai thực tế. Chạy lại với cùng seed 42 cho kết quả dao động khoảng ±0,6 điểm % Top-1 do tính không xác định của GPU (lần train trước 58,69%, lần này 58,07%).",
     "~50 giây"
 )
 
@@ -628,10 +629,10 @@ s13 = setup_content_slide(
     "Đường Cong Huấn Luyện: Trung Bình 5 Fold ± Độ Lệch Chuẩn",
     "Slide 13 / 18",
     "Bước sang Phần 3 về kết quả thực nghiệm từ lần huấn luyện 5 fold mới nhất trên GPU RTX 3050 (tổng thời gian 47.4 phút). "
-    "Hình này vẽ trực tiếp từ lịch sử thật của cả 5 fold, lấy trung bình cộng trừ độ lệch chuẩn và căn theo mốc 40 epoch chung.\n"
-    "Bên trái, hàm mất mát huấn luyện (Train Loss) giảm đều từ 1.33 xuống 0.32; hàm mất mát kiểm định trung bình (Val Loss) đạt mức thấp nhất 1.0685 tại Epoch 9 (còn trên một fold đơn lẻ đạt thấp nhất 0.7826 tại Fold 1, Epoch 15), "
-    "sau đó tăng lên do hiện tượng quá khớp (Overfitting) — nhờ điểm lưu trọng số tốt nhất (Checkpoint), mỗi fold đều giữ đúng trọng số tại epoch có val loss nhỏ nhất.\n"
-    "Bên phải, độ chính xác tuyệt đối tập kiểm định Val Top-1 (đường xanh dương chính) dao động khoảng 39.3% đến 56.7% sau epoch 5, trong khi đường nét đứt tím Val dung sai ±1 (chỉ số phụ) nằm trong khoảng 77.5% đến 96.9%.",
+    "Hình này gồm 3 panel vẽ trực tiếp từ lịch sử thật của cả 5 fold: 2 panel đầu lấy trung bình ± độ lệch chuẩn trong 40 epoch chung, panel thứ 3 vẽ riêng Val Loss từng fold đến đúng epoch dừng (50/71/43/40/40).\n"
+    "Bên trái, hàm mất mát huấn luyện (Train Loss) giảm đều từ 1.33 xuống 0.32; Val Loss trung bình 5 fold đạt thấp nhất 1.0685 tại Epoch 9 (Val loss thấp nhất trong 5 fold: 0.7826 ở Fold 1, Ep 15 — các fold có tập val khác nhau nên con số này chỉ mang tính tham khảo, không dùng để xếp hạng model). "
+    "Train Top-1 trung bình tăng 40,5% → 95,0% trong 40 epoch chung (Fold 1 đạt 98,36% ở epoch 50); lưu ý Train Top-1 đo trên batch đã augment nên thấp hơn một chút so với train sạch. "
+    "Độ chính xác tuyệt đối tập kiểm định Val Top-1 (đường xanh dương chính) dao động khoảng 39.3% đến 56.7% sau epoch 5, trong khi đường nét đứt tím Val dung sai ±1 (chỉ số phụ) nằm trong khoảng 77.5% đến 96.9%.",
     "~65 giây"
 )
 
@@ -640,14 +641,14 @@ add_picture_fit(s13, os.path.join(FIG_DIR, "duong_cong_huan_luyen.png"), 0.55, 1
 add_rect(s13, 0.55, 5.45, 5.95, 1.30, LIGHT_BLUE, BLUE, 1.2, rounded=True)
 add_textbox(s13, 0.78, 5.55, 5.5, 0.35, "HÀM MẤT MÁT (LOSS) & CHECKPOINT (LƯU TRỌNG SỐ)", font_size=11.8, bold=True, color=BLUE)
 add_textbox(s13, 0.78, 5.90, 5.5, 0.78,
-            "Val Loss TB thấp nhất = 1.0685 tại Epoch 9 (1 fold thấp nhất: 0.7826, Fold 1 Ep 15). Sau đó tăng do quá khớp → giữ Checkpoint tối ưu của mỗi fold.",
-            font_size=12.0, color=DARK)
+            "Val Loss TB 5 fold thấp nhất = 1.0685 (Ep 9). Val loss thấp nhất trong 5 fold: 0.7826 (Fold 1, Ep 15) — chỉ tham khảo do các fold có tập val khác nhau.",
+            font_size=11.6, color=DARK)
 
 add_rect(s13, 6.83, 5.45, 5.95, 1.30, LIGHT_AMBER, AMBER, 1.2, rounded=True)
 add_textbox(s13, 7.06, 5.55, 5.5, 0.35, "ĐỘ CHÍNH XÁC VAL TOP-1 (CHÍNH) & ±1 (PHỤ)", font_size=11.8, bold=True, color=AMBER)
 add_textbox(s13, 7.06, 5.90, 5.5, 0.78,
-            "Train Top-1 tăng 40.5% → 95.0%. Mean Val Top-1 dao động 39.3% – 56.7% (ep 5–40); đường nét đứt Val ±1 (chỉ số phụ) đạt 77.5% – 96.9%.",
-            font_size=12.0, color=DARK)
+            "Train Top-1 trung bình tăng 40,5% → 95,0% trong 40 epoch chung (Fold 1 đạt 98,36% ở epoch 50). Val Top-1: 39.3%–56.7%; Val ±1 (phụ): 77.5%–96.9%.",
+            font_size=11.6, color=DARK)
 
 
 # ==============================================================================
@@ -704,7 +705,7 @@ s15 = setup_content_slide(
     "~60 giây"
 )
 
-add_picture_fit(s15, os.path.join(FIG_DIR, "ma_tran_nham_lan_tuyet_doi.png"), 0.55, 1.32, 6.45, 5.45, add_frame=True)
+add_picture_fit(s15, os.path.join(FIG_DIR, "ma_tran_nham_lan_argmax.png"), 0.55, 1.32, 6.45, 5.45, add_frame=True)
 
 add_rect(s15, 7.25, 1.35, 5.53, 5.40, CARD_BG, BORDER, 1.2, rounded=True)
 add_textbox(s15, 7.48, 1.52, 5.1, 0.4, "PHÂN TÍCH MA TRẬN ARGMAX OOF", font_size=13.5, bold=True, color=NAVY)
@@ -868,32 +869,34 @@ sb2 = setup_content_slide(
     "Bảng Kết Quả Chi Tiết Từng Fold (Kiểm Định Độc Lập Theo Tệp Đo)",
     "BACKUP 2",
     "[Mở khi Hội đồng hỏi về độ ổn định giữa các fold hoặc cách suy luận Ensemble 5 fold]\n"
-    "Thưa thầy/cô, thay vì trích một ma trận mô hình đơn không thể tái lập trung thực, bảng này trình bày đầy đủ kết quả kiểm định độc lập trên từng fold (từ 4 đến 6 tệp đo mới mỗi fold). "
+    "Thưa thầy/cô, thay vì trích một ma trận mô hình đơn không thể tái lập trung thực, bảng này trình bày đầy đủ kết quả kiểm định độc lập trên từng fold (từ 4 đến 6 tệp đo mới mỗi fold) kèm thành phần lớp, epoch tốt nhất và epoch dừng. "
     "Top-1 giữa các fold dao động từ 51.19% (Fold 3) đến 69.71% (Fold 2), trung bình tổng hợp OOF đạt 58.07% và MAE 0.477 người. "
-    "Trong ứng dụng realtime (live_counting_gui.py), hệ thống nạp 5 trọng số fold_1..5.pth để tính trung bình xác suất Softmax (Ensemble) rồi áp dụng trực tiếp quy tắc argmax.",
+    "Fold 5 thấp một phần vì tập val của nó không có lớp 0–1 dễ nhất; Fold 2 cao một phần vì thiếu lớp 3 khó nhất. "
+    "Hệ thống demo dùng ensemble 5 fold: trung bình xác suất Softmax của 5 checkpoint rồi argmax, nhằm giảm phương sai khi chạy trên dữ liệu mới. "
+    "Độ chính xác của ensemble chưa được đo độc lập trên tập này, vì mỗi cửa sổ nằm trong tập train của 4/5 mô hình. Mốc đánh giá trung thực là OOF từng fold: Top-1 58,07%, MAE 0,477 người, ±1 95,18% (phụ).",
     "Q&A Dự phòng"
 )
 
 add_table_styled(
-    sb2, 0.55, 1.40, 12.23, 3.35,
-    ["Fold (Phần chia)", "Số tệp kiểm định", "Số mẫu kiểm định", "Top-1 (%)", "MAE (người)", "Dung sai ±1 — phụ (%)", "Lỗi ≥ 2 (%)"],
+    sb2, 0.55, 1.38, 12.23, 3.40,
+    ["Fold", "Val files", "Val win", "Lớp trong tập val", "Top-1 (%)", "MAE", "±1 phụ (%)", "Lỗi ≥2 (%)", "Best ep", "Dừng ep"],
     [
-        ["Fold 1", "6 tệp", "428", "61.45%", "0.414", "97.43%", "2.57%"],
-        ["Fold 2", "5 tệp", "373", "69.71%", "0.314", "98.93%", "1.07%"],
-        ["Fold 3", "5 tệp", "377", "51.19%", "0.546", "94.96%", "5.04%"],
-        ["Fold 4", "5 tệp", "415", "55.18%", "0.487", "96.14%", "3.86%"],
-        ["Fold 5", "4 tệp", "358", "52.51%", "0.637", "87.71%", "12.29%"],
-        ["Tổng OOF (1.951 mẫu)", "25 tệp", "1.951", "58.07%", "0.477", "95.18%", "4.82%"]
+        ["Fold 1", "6", "428", "0, 1, 2, 3, 4, 5", "61.45%", "0.414", "97.43%", "2.57%", "15", "50"],
+        ["Fold 2", "5", "373", "0, 1, 2, 4, 5", "69.71%", "0.314", "98.93%", "1.07%", "36", "71"],
+        ["Fold 3", "5", "377", "0, 3, 4, 5", "51.19%", "0.546", "94.96%", "5.04%", "8", "43"],
+        ["Fold 4", "5", "415", "1, 2, 3, 4, 5", "55.18%", "0.487", "96.14%", "3.86%", "5", "40"],
+        ["Fold 5", "4", "358", "2, 3, 4, 5", "52.51%", "0.637", "87.71%", "12.29%", "5", "40"],
+        ["Tổng OOF", "25", "1.951", "0–5 (đủ 6 lớp)", "58.07%", "0.477", "95.18%", "4.82%", "9 (TB)", "40–71"]
     ],
-    col_widths=[2.15, 1.55, 1.65, 1.55, 1.55, 2.25, 1.53], font_size=12
+    col_widths=[1.10, 0.85, 0.90, 1.95, 1.15, 0.90, 1.25, 1.18, 0.95, 1.00], font_size=10.5
 )
 
-add_rect(sb2, 0.55, 5.05, 12.23, 1.70, LIGHT_BLUE, BLUE, 1.3, rounded=True)
-add_textbox(sb2, 0.80, 5.18, 11.7, 0.35, "SUY LUẬN ENSEMBLE (TRUNG BÌNH 5 FOLD) TRONG LIVE_COUNTING_GUI.PY", font_size=12.5, bold=True, color=BLUE)
-add_bullets(sb2, 0.75, 5.58, 11.8, 1.10, [
-    ("Ensemble 5 fold: ", "Nạp 5 trọng số fold_1..5.pth từ lần huấn luyện 20261209_004000_retrain, tính trung bình xác suất Softmax."),
-    ("Quy tắc Argmax thuần: ", "Chọn trực tiếp lớp có xác suất trung bình cao nhất, không dùng bất kỳ bộ ngưỡng hậu xử lý nào.")
-], font_size=12.5, space_after=6)
+add_rect(sb2, 0.55, 5.02, 12.23, 1.75, LIGHT_BLUE, BLUE, 1.3, rounded=True)
+add_textbox(sb2, 0.80, 5.14, 11.7, 0.35, "SUY LUẬN ENSEMBLE (TRUNG BÌNH 5 FOLD) TRONG LIVE_COUNTING_GUI.PY", font_size=12.2, bold=True, color=BLUE)
+add_bullets(sb2, 0.75, 5.52, 11.8, 1.18, [
+    ("Ensemble 5 fold: ", "Hệ thống demo dùng ensemble 5 fold: trung bình xác suất Softmax của 5 checkpoint rồi argmax, nhằm giảm phương sai khi chạy trên dữ liệu mới."),
+    ("Minh bạch đánh giá: ", "Độ chính xác của ensemble chưa được đo độc lập trên tập này, vì mỗi cửa sổ nằm trong tập train của 4/5 mô hình. Mốc đánh giá trung thực là OOF từng fold: Top-1 58,07%, MAE 0,477 người, ±1 95,18% (phụ).")
+], font_size=11.6, space_after=5)
 
 
 # Save PowerPoint (fallback to _v3.pptx if target is locked in PowerPoint)

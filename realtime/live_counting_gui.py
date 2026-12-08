@@ -41,6 +41,14 @@ class LiveCountingApp:
         # Bộ lọc khử nhiễu liên tục & bộ đệm cửa sổ
         self.filter_engine = StreamingMTIFilter(alpha=config.MTI_ALPHA)
         self.window_buffer = collections.deque(maxlen=config.WINDOW_SIZE)
+        # Bộ đệm làm mượt 3 dự đoán gần nhất (majority vote 2/3)
+        self.pred_history = collections.deque(maxlen=3)
+        self.displayed_pred_idx = None
+        # Theo dõi độ trễ suy luận (ms) & tốc độ khung hình
+        self.inference_latencies_ms = []
+        self.latest_latency_ms = None
+        self.latest_fps = 0.0
+        self._last_frame_ts = None
 
         self.data_mode = tk.StringVar(value="csv")
         self.selected_csv_path = tk.StringVar(value="")
@@ -53,39 +61,44 @@ class LiveCountingApp:
         self.frame_counter = 0
 
         self.models = []
+        self.model_load_error = None
         self.load_model()
         self.setup_ui()
         self.find_default_csv()
+        if self.model_load_error:
+            self.btn_start.config(state=tk.DISABLED)
+            self.status_lbl.config(text="● THIẾU ENSEMBLE", fg="#F87171")
+            self.root.after(100, lambda: messagebox.showerror("Lỗi nạp mô hình Ensemble", self.model_load_error))
 
     def load_model(self):
-        """Nạp các mô hình ensemble từ results/ensemble/ hoặc mô hình đơn best_model.pth."""
+        """Nạp bắt buộc đủ 5 mô hình ensemble (fold_1..5.pth) từ results/ensemble/. Không rơi về model đơn."""
         self.models = []
+        self.model_load_error = None
         ensemble_dir = getattr(config, 'ENSEMBLE_DIR', os.path.join(config.RESULTS_DIR, "ensemble"))
-        ensemble_files = sorted(glob.glob(os.path.join(ensemble_dir, "fold_*.pth"))) if os.path.exists(ensemble_dir) else []
+        expected_files = [os.path.join(ensemble_dir, f"fold_{i}.pth") for i in range(1, config.N_SPLITS + 1)]
+        missing_files = [os.path.basename(p) for p in expected_files if not os.path.exists(p)]
 
-        if ensemble_files:
-            try:
-                for fpath in ensemble_files:
-                    m = RadarCountingCNN(num_classes=config.NUM_CLASSES).to(device)
-                    m.load_state_dict(torch.load(fpath, map_location=device))
-                    m.eval()
-                    self.models.append(m)
-                print(f"[MÔ HÌNH] Nạp thành công {len(self.models)} mô hình Ensemble từ: {ensemble_dir}")
-                return
-            except Exception as e:
-                print(f"[CẢNH BÁO] Lỗi khi nạp ensemble: {e}")
-                self.models = []
+        if missing_files:
+            msg = (
+                f"Không đủ {config.N_SPLITS} checkpoint ensemble trong {ensemble_dir}. "
+                f"Thiếu: {', '.join(missing_files)}. Hệ thống dừng để tránh rơi ngầm về 1 model đơn."
+            )
+            print(f"[LỖI] {msg}")
+            self.model_load_error = msg
+            return
 
-        if os.path.exists(config.MODEL_PATH):
-            try:
+        try:
+            for fpath in expected_files:
                 m = RadarCountingCNN(num_classes=config.NUM_CLASSES).to(device)
-                m.load_state_dict(torch.load(config.MODEL_PATH, map_location=device))
+                m.load_state_dict(torch.load(fpath, map_location=device, weights_only=True))
                 m.eval()
                 self.models.append(m)
-                print(f"[MÔ HÌNH] Nạp thành công mô hình đơn từ: {config.MODEL_PATH}")
-            except Exception as e:
-                print(f"[LỖI] Không thể nạp mô hình: {e}")
-                self.models = []
+            print(f"[MÔ HÌNH] Nạp thành công đủ {len(self.models)}/{config.N_SPLITS} mô hình Ensemble từ: {ensemble_dir} ({device})")
+        except Exception as e:
+            msg = f"Lỗi khi nạp ensemble 5-fold từ {ensemble_dir}: {e}"
+            print(f"[LỖI] {msg}")
+            self.models = []
+            self.model_load_error = msg
 
     def find_default_csv(self):
         """Tự động tìm 1 file CSV mẫu trong thư mục data/ để tiện kiểm thử nhanh."""
@@ -142,6 +155,15 @@ class LiveCountingApp:
             bg="#0F172A"
         )
         self.count_display.pack()
+
+        self.perf_display = tk.Label(
+            self.result_box,
+            text="FPS: -- | Độ trễ: -- ms",
+            font=("Segoe UI", 9, "bold"),
+            fg="#94A3B8",
+            bg="#0F172A"
+        )
+        self.perf_display.pack(pady=(6, 0))
 
         # Thanh phân phối xác suất 6 lớp
         tk.Label(left_col, text="ĐỘ TIN CẬY TỪNG LỚP (CONFIDENCE)", font=("Segoe UI", 10, "bold"), fg="#94A3B8", bg="#1E293B").pack(anchor="w", pady=(15, 5))
@@ -247,6 +269,11 @@ class LiveCountingApp:
         if self.is_running:
             return
 
+        if len(self.models) != config.N_SPLITS:
+            err = self.model_load_error or f"Chưa nạp đủ {config.N_SPLITS} mô hình ensemble."
+            messagebox.showerror("Lỗi mô hình", err)
+            return
+
         if self.data_mode.get() == "csv":
             path = self.selected_csv_path.get()
             if not os.path.exists(path):
@@ -256,6 +283,12 @@ class LiveCountingApp:
         self.is_running = True
         self.filter_engine.reset()
         self.window_buffer.clear()
+        self.pred_history.clear()
+        self.displayed_pred_idx = None
+        self.inference_latencies_ms = []
+        self.latest_latency_ms = None
+        self.latest_fps = 0.0
+        self._last_frame_ts = None
         self.frame_counter = 0
 
         self.btn_start.config(state=tk.DISABLED)
@@ -311,14 +344,19 @@ class LiveCountingApp:
                 self.is_running = False
                 return
 
+            frame_delay = 1.0 / config.FPS
             while self.is_running and ser and ser.isOpen():
                 try:
+                    t0 = time.perf_counter()
                     raw_b = ser.read(byte_size)
                     if not raw_b or len(raw_b) < byte_size:
                         continue
                     frame = radar.read_raw(raw_b)
                     if len(frame) > 0:
                         self.process_incoming_frame(frame)
+                    elapsed = time.perf_counter() - t0
+                    if elapsed < frame_delay:
+                        time.sleep(frame_delay - elapsed)
                 except Exception as e:
                     print(f"[LỖI] Ngắt quãng luồng COM: {e}")
                     break
@@ -329,10 +367,36 @@ class LiveCountingApp:
             except Exception:
                 pass
 
+        self.save_latency_report()
         self.is_running = False
+
+    def save_latency_report(self):
+        """Lưu thống kê độ trễ suy luận (mean / p95) ra results/realtime_latency.txt."""
+        if not self.inference_latencies_ms:
+            return
+        arr = np.array(self.inference_latencies_ms, dtype=np.float64)
+        mean_ms = float(np.mean(arr))
+        p95_ms = float(np.percentile(arr, 95))
+        dev_name = torch.cuda.get_device_name(0) if device.type == "cuda" else "CPU"
+        out_path = os.path.join(config.RESULTS_DIR, "realtime_latency.txt")
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write("BÁO CÁO ĐỘ TRỄ SUY LUẬN REALTIME (5-FOLD ENSEMBLE, PLAIN ARGMAX)\n")
+            f.write("=" * 64 + "\n")
+            f.write(f"Device:             {dev_name} ({device.type})\n")
+            f.write(f"Ensemble models:    {len(self.models)} checkpoints\n")
+            f.write(f"Inference step:     {config.INFERENCE_STEP} frames ({config.INFERENCE_STEP / config.FPS:.2f} s @ {config.FPS} FPS)\n")
+            f.write(f"Measured windows:   {len(arr)}\n")
+            f.write(f"Mean latency (ms):  {mean_ms:.2f}\n")
+            f.write(f"P95 latency (ms):   {p95_ms:.2f}\n")
+        print(f"[ĐỘ TRỄ] Đã lưu thống kê độ trễ ({len(arr)} cửa sổ): mean={mean_ms:.2f} ms, p95={p95_ms:.2f} ms trên {dev_name} -> {out_path}")
 
     def process_incoming_frame(self, raw_frame):
         """Khử nhiễu đệ quy liên tục trước -> đẩy vào hàng đợi -> cắt cửa sổ sau."""
+        now_ts = time.perf_counter()
+        if self._last_frame_ts is not None and (now_ts - self._last_frame_ts) > 0:
+            self.latest_fps = 1.0 / (now_ts - self._last_frame_ts)
+        self._last_frame_ts = now_ts
+
         # 1. Khử nhiễu liên tục từng frame
         clean_frame = self.filter_engine.filter_frame(raw_frame)
 
@@ -350,7 +414,7 @@ class LiveCountingApp:
 
         # 2. Suy luận định kỳ khi đủ cửa sổ (40 frames)
         if self.frame_counter % config.INFERENCE_STEP == 0:
-            if len(self.window_buffer) == config.WINDOW_SIZE and getattr(self, 'models', None):
+            if len(self.window_buffer) == config.WINDOW_SIZE and len(self.models) == config.N_SPLITS:
                 win_matrix = np.array(self.window_buffer, dtype=np.float32)  # [40, 903]
 
                 # Chuẩn hóa Z-score trên cửa sổ
@@ -362,6 +426,9 @@ class LiveCountingApp:
 
                 input_tensor = torch.from_numpy(win_norm).unsqueeze(0).unsqueeze(0).to(device)  # [1, 1, 40, 903]
 
+                if device.type == "cuda":
+                    torch.cuda.synchronize()
+                t_inf0 = time.perf_counter()
                 with torch.no_grad():
                     all_probs = []
                     for m in self.models:
@@ -370,8 +437,21 @@ class LiveCountingApp:
                         all_probs.append(p)
                     probs = np.mean(all_probs, axis=0)
                     pred_idx = int(np.argmax(probs))
+                if device.type == "cuda":
+                    torch.cuda.synchronize()
+                inf_ms = (time.perf_counter() - t_inf0) * 1000.0
+                self.inference_latencies_ms.append(inf_ms)
+                self.latest_latency_ms = inf_ms
 
-                self.latest_pred_label = config.CLASS_LABELS[pred_idx]
+                # Làm mượt majority vote cửa sổ 3: chỉ đổi số hiển thị khi >= 2/3 dự đoán gần nhất giống nhau
+                self.pred_history.append(pred_idx)
+                top_cls, top_cnt = collections.Counter(self.pred_history).most_common(1)[0]
+                if self.displayed_pred_idx is None:
+                    self.displayed_pred_idx = pred_idx
+                elif top_cnt >= 2:
+                    self.displayed_pred_idx = top_cls
+
+                self.latest_pred_label = config.CLASS_LABELS[self.displayed_pred_idx]
                 self.latest_confidences = probs
 
     def update_gui_loop(self):
@@ -379,6 +459,8 @@ class LiveCountingApp:
         if self.latest_raw_frame is not None and self.latest_clean_frame is not None:
             # Cập nhật số người
             self.count_display.config(text=self.latest_pred_label)
+            if self.latest_latency_ms is not None:
+                self.perf_display.config(text=f"FPS: {self.latest_fps:.1f} | Độ trễ: {self.latest_latency_ms:.1f} ms")
 
             # Cập nhật thanh xác suất
             for i in range(config.NUM_CLASSES):

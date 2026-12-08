@@ -1,0 +1,8 @@
+BÁO CÁO ĐỘ TRỄ SUY LUẬN REALTIME (5-FOLD ENSEMBLE, PLAIN ARGMAX)
+================================================================
+Device:             NVIDIA GeForce RTX 3050 Laptop GPU (cuda)
+Ensemble models:    5 checkpoints
+Inference step:     20 frames (1.00 s @ 20 FPS)
+Measured windows:   61
+Mean latency (ms):  38.48
+P95 latency (ms):   30.78

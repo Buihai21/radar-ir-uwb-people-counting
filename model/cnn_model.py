@@ -1,13 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Kiến trúc Mạng Nơ-ron Tích Chập Sâu Tinh Chỉnh (Deep RadarResNet-v2 + Asymmetric Radar-CBAM) cho Radar IR-UWB:
-Đếm số người từ 0 đến 5 người (6 lớp phân loại).
-Tích hợp:
-  - Khối trích xuất mở rộng cự ly (Stem 3x7 + MaxPool (1, 2)) bảo toàn 100% độ phân giải thời gian (40 frames).
-  - 6 Khối Residual Blocks sâu (3 Stages x 2 Blocks) mở rộng kênh 32 -> 64 -> 128 -> 256, tổng cộng 14 lớp conv.
-  - Cơ chế Chú ý Kép CBAM Bất Đối Xứng (Asymmetric Radar-CBAM: Channel Attention + Spatial Attention kernel 3x7)
-    phù hợp cấu trúc ma trận Radar (40 frames thời gian x 903 bins cự ly), triệt tiêu biến dạng biên.
-  - Classifier 2 tầng kèm Dropout 0.3 chống học vẹt và cải thiện khả năng phân tách số người cao (4 vs 5 người).
+Kiến trúc MediumRadarResNet + Asymmetric Radar-CBAM cho Radar IR-UWB (đếm 0–5 người, 6 lớp).
+Stem Conv 3×7 + MaxPool (2,2): 40×903 → 20×451. 4 ResBlock (32→64→128→128, 9 lớp Conv2D),
+CBAM trong từng block, GlobalAvgPool → Linear 128→64→6. Tổng 914.894 tham số.
 """
 import torch
 import torch.nn as nn
@@ -91,10 +86,6 @@ class CBAM(nn.Module):
         return x
 
 
-# Giữ alias SEBlock = CBAM để tương thích ngược hoàn toàn
-SEBlock = CBAM
-
-
 class ResBlock(nn.Module):
     """Khối Residual tích chập 2 tầng kèm Asymmetric Radar-CBAM."""
     def __init__(self, in_channels, out_channels, pool=False, pool_kernel=(2, 2)):
@@ -105,7 +96,7 @@ class ResBlock(nn.Module):
         self.conv2 = nn.Conv2d(out_channels, out_channels, kernel_size=(3, 3), padding=(1, 1), bias=False)
         self.bn2 = nn.BatchNorm2d(out_channels)
         self.cbam = CBAM(out_channels)
-        self.se = self.cbam  # alias tương thích ngược
+        self.se = self.cbam  # TODO: giữ tạm để tương thích state_dict của checkpoint fold_1..5.pth đã train (chứa khóa block*.se.*); xóa khi train lại từ đầu
 
         if in_channels != out_channels:
             self.shortcut = nn.Sequential(
@@ -173,8 +164,7 @@ class RadarCountingCNN(nn.Module):
         return self.classifier(f)
 
 
-# Alias tương thích
-DeepRadarResNet = RadarCountingCNN
+# Tên chính tắc duy nhất
 MediumRadarResNet = RadarCountingCNN
 
 

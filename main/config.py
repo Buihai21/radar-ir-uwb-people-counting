@@ -18,7 +18,8 @@ CLASS_LABELS = [f"{c} người" for c in SELECTED_CLASSES]
 FPS = 20
 RADAR_MIN_AREA = 0.2
 RADAR_MAX_AREA = 6.0
-TARGET_BINS = 903  # Cự ly 0.2m - 6.0m chuẩn hóa: (6.0 - 0.2) * 155.52 + 0.5638 + 1 ≈ 903
+BINS_PER_METER = 155.52  # Hằng số thực nghiệm, cần trích dẫn datasheet X4
+TARGET_BINS = int((RADAR_MAX_AREA - RADAR_MIN_AREA) * BINS_PER_METER + 0.5638 + 1)  # 903 bins (0.2m - 6.0m)
 
 WINDOW_SEC = 2.0
 WINDOW_SIZE = int(WINDOW_SEC * FPS)  # 40 frames (2.0s)
@@ -81,7 +82,7 @@ def make_run_dir(tag: str = "run") -> Path:
 # ==============================================================================
 # 5. CẤU HÌNH SUY LUẬN THỜI GIAN THỰC (REAL-TIME & SIMULATION)
 # ==============================================================================
-INFERENCE_STEP = 10  # Thực hiện suy luận mỗi 10 frames (0.5s ở 20 FPS)
+INFERENCE_STEP = 20  # Bằng STEP_SIZE offline (20 frame, 50% chồng lấp) để pipeline realtime khớp 1:1 với train
 DATA_MODE = "csv"    # "csv" (giả lập) hoặc "serial" (kết nối radar thực tế)
 COM_PORT = "COM10"
 BAUD_RATE = 9600

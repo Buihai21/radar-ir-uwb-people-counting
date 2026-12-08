@@ -27,7 +27,12 @@
 - `results/tables/confusion_matrix_argmax.csv`, `results/tables/classification_report_argmax.csv`, `results/tables/tolerance_analysis.csv`, `results/tables/per_fold_summary.csv` *(mới)* — Tái xuất hoàn toàn từ `oof_probs.npy` mới.
 - `figure/duong_cong_huan_luyen.png`, `figure/ma_tran_nham_lan_tuyet_doi.png`, `figure/bang_chi_so_danh_gia.png` — Tái xuất 300 DPI từ dữ liệu thật và kiểm tra trực quan từng ảnh.
 - `README.md` — Cập nhật toàn bộ kết quả mới (`58.07%`, `MAE 0.477`, `±1 95.18%` phụ), giữ nguyên mục Limitations (cập nhật F1 lớp 3–4 mới) và bổ sung chú thích tiếng Việt theo Bảng thuật ngữ.
-- `build_deck_v3.py`, `slide_bao_ve/Slide_Bao_Ve_Do_An_Radar_IR_UWB_v3.pptx`, `slide_bao_ve/Kich_Ban_Thuyet_Trinh_Chi_Tiet.docx` — Đồng bộ 100% số liệu mới, cập nhật Slide 13 theo đường cong trung bình 5 fold, thay Backup Slide 2 bằng Bảng kết quả từng fold, tổng 1.954 từ notes cho 18 slide chính (~15 phút).
+- `build_deck_v3.py`, `slide_bao_ve/Slide_Bao_Ve_Do_An_Radar_IR_UWB_v3.pptx`, `slide_bao_ve/Kich_Ban_Thuyet_Trinh_Chi_Tiet.docx` — Đồng bộ 100% số liệu mới, cập nhật Slide 13 theo đường cong trung bình 5 fold, thay Backup Slide 2 bằng Bảng kết quả từng fold, tổng 2.080 từ notes cho 18 slide chính (~15 phút).
 - `slide_bao_ve/Bang_Thuat_Ngu.md` *(mới)* — Bảng thuật ngữ song ngữ Anh–Việt đầy đủ.
 - `slide_bao_ve/Thay_Doi_Cho_Bao_Cao.md` — Cập nhật toàn bộ số liệu và tên hình mới để tác giả sửa thủ công trong báo cáo Word.
 - `slide_bao_ve/Thay_Doi_AntiGravity_Train_Lai.md` *(mới)* — Tệp nhật ký thay đổi này.
+
+---
+
+## 3. Xác minh `results/best_model.pth` so với `results/ensemble/fold_1.pth` (P0-3)
+- Kết quả đối chiếu toàn bộ `94` tensor bằng `torch.load(..., map_location="cpu", weights_only=True)`: **`best_model.pth` bằng đúng `fold_1.pth`** (trùng khớp tuyệt đối về tên khóa, kích thước `shape`, kiểu dữ liệu `dtype` và toàn bộ giá trị `torch.equal`). Chênh lệch `4.576` byte kích thước tệp (`3.701.301` vs `3.696.725` byte) chỉ là sai khác siêu dữ liệu đóng gói ZIP/pickle của PyTorch khi lưu hai thời điểm khác nhau. Sau khi xác minh, `results/best_model.pth` đã được xóa bỏ khỏi repo theo P0-3 để thống nhất triển khai bằng ensemble 5 fold.

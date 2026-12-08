@@ -24,7 +24,9 @@ from datetime import datetime
 import pyqtgraph as pg
 import numpy as np
 import csv
+import json
 import serial
+import serial.tools.list_ports
 
 
 class WorkerSignals(QObject):
@@ -140,6 +142,10 @@ class CollectionMainWindow(QtWidgets.QMainWindow, UISafety.Ui_MainWindow):
         self.folder = config.DATA_DIR
         os.makedirs(self.folder, exist_ok=True)
         self.current_csv_file = None
+        self.current_meta_file = None
+        self.session_timestamp = None
+        self.session_class = None
+        self.session_frame_count = 0
         self.csv_file_handle = None
         self.csv_writer = None
         self.save_data_chk.setChecked(True)
@@ -165,7 +171,11 @@ class CollectionMainWindow(QtWidgets.QMainWindow, UISafety.Ui_MainWindow):
             os.makedirs(class_folder, exist_ok=True)
 
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            self.session_timestamp = timestamp
+            self.session_class = selected_class
+            self.session_frame_count = 0
             self.current_csv_file = os.path.join(class_folder, f"data_{timestamp}.csv")
+            self.current_meta_file = os.path.join(class_folder, f"data_{timestamp}.meta.json")
             try:
                 self.csv_file_handle = open(self.current_csv_file, mode='a', newline='')
                 self.csv_writer = csv.writer(self.csv_file_handle)
@@ -205,8 +215,31 @@ class CollectionMainWindow(QtWidgets.QMainWindow, UISafety.Ui_MainWindow):
             try:
                 self.csv_file_handle.close()
                 print(f"[THU DATA] Đã lưu thành công file: {self.current_csv_file}")
+                if self.current_meta_file:
+                    meta_payload = {
+                        "class": self.session_class,
+                        "timestamp": self.session_timestamp,
+                        "csv_file": os.path.basename(self.current_csv_file) if self.current_csv_file else None,
+                        "radar_settings": {
+                            "port": self.port_name,
+                            "baud_rate": config.BAUD_RATE,
+                            "fps": config.FPS,
+                            "min_area_m": config.RADAR_MIN_AREA,
+                            "max_area_m": config.RADAR_MAX_AREA,
+                            "target_bins": config.TARGET_BINS,
+                        },
+                        "room": "unrecorded",
+                        "height_m": None,
+                        "tilt_deg": None,
+                        "posture": "unrecorded",
+                        "operator": "unrecorded",
+                        "num_frames": self.session_frame_count,
+                    }
+                    with open(self.current_meta_file, "w", encoding="utf-8") as mf:
+                        json.dump(meta_payload, mf, indent=2, ensure_ascii=False)
+                    print(f"[THU DATA] Đã lưu sidecar metadata: {self.current_meta_file}")
             except Exception as e:
-                print(f"Lỗi khi đóng file CSV: {e}")
+                print(f"Lỗi khi đóng file CSV/metadata: {e}")
             finally:
                 self.csv_file_handle = None
                 self.csv_writer = None
@@ -223,20 +256,12 @@ class CollectionMainWindow(QtWidgets.QMainWindow, UISafety.Ui_MainWindow):
             try:
                 self.csv_writer.writerow(raw_data)
                 self.csv_file_handle.flush()
+                self.session_frame_count += 1
             except Exception as e:
                 print(f"Lỗi khi ghi dòng CSV: {e}")
 
     def serial_ports(self) -> list:
-        ports = [f'COM{i + 1}' for i in range(256)]
-        result = []
-        for port in ports:
-            try:
-                s = serial.Serial(port)
-                s.close()
-                result.append(port)
-            except (OSError, serial.SerialException):
-                pass
-        return result
+        return [p.device for p in serial.tools.list_ports.comports()]
 
     def scan_ports(self):
         self.combo_port.clear()
