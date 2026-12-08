@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Xuất toàn bộ bảng số liệu báo cáo nghiên cứu và đồ thị xuất bản:
-1. Bảng so sánh tổng quan (Overall Comparison Table)
-2. Bảng ma trận nhầm lẫn chi tiết (Confusion Matrix Table) kèm số lượng và tỷ lệ %
-3. Bảng chỉ số theo từng lớp (Per-Class Precision, Recall, F1-Score)
-4. Bảng phân tích theo dung sai (Tolerance ±0, ±1, ±2)
-5. Đồ thị ma trận nhầm lẫn độ nét cao 300 DPI (figure/confusion_matrix_best_single.png)
+Export verified plain-Argmax Out-Of-Fold (OOF) report tables and metrics summary
+from results/oof_probs.npy and data/cache/processed_dataset.npz.
+No post-prediction threshold calibration is used; prediction is plain argmax.
 """
 import os
 import sys
-import json
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 from sklearn.metrics import classification_report, confusion_matrix
 
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,142 +26,98 @@ cached = np.load(config.CACHE_FILE)
 y = cached['y']
 probs = np.load(os.path.join(config.RESULTS_DIR, 'oof_probs.npy'))
 
-# Nạp cấu hình ngưỡng tối ưu
-with open(os.path.join(config.RESULTS_DIR, 'optimal_thresholds.json'), 'r', encoding='utf-8') as f:
-    cfg = json.load(f)
+# Plain argmax predictions (only decision rule)
+preds = np.argmax(probs, axis=1)
+abs_err = np.abs(preds - y)
 
-alphas = cfg['alphas']
-
-# 1. Dự đoán tối ưu (Cumulative Ordinal Thresholds)
-S = np.zeros((len(y), 5), dtype=np.float32)
-for k in range(1, 6):
-    S[:, k - 1] = probs[:, k:].sum(axis=1)
-
-preds_best = (S >= alphas).sum(axis=1)
-preds_orig = np.argmax(probs, axis=1)
-
-cm_best = confusion_matrix(y, preds_best)
-cm_orig = confusion_matrix(y, preds_orig)
+cm = confusion_matrix(y, preds, labels=range(config.NUM_CLASSES))
 
 tables_dir = os.path.join(config.RESULTS_DIR, 'tables')
 os.makedirs(tables_dir, exist_ok=True)
 
-labels = [f'{i} người' for i in range(6)]
+labels = [f'{i} người' for i in range(config.NUM_CLASSES)]
 
-# 1. Bảng Ma trận nhầm lẫn (Confusion Matrix CSV)
+# 1. Argmax Confusion Matrix CSV
 df_cm = pd.DataFrame(
-    cm_best,
+    cm,
     index=[f'Thực tế: {lbl}' for lbl in labels],
     columns=[f'Dự đoán: {lbl}' for lbl in labels]
 )
-cm_csv_path = os.path.join(tables_dir, 'confusion_matrix_best.csv')
+cm_csv_path = os.path.join(tables_dir, 'confusion_matrix_argmax.csv')
 df_cm.to_csv(cm_csv_path, encoding='utf-8-sig')
 
-# 2. Bảng Phân loại chi tiết (Classification Report CSV)
-report_dict = classification_report(y, preds_best, target_names=labels, output_dict=True, digits=4)
+# 2. Argmax Classification Report CSV (recomputed directly from predictions)
+report_dict = classification_report(y, preds, target_names=labels, output_dict=True, digits=4)
+report_str = classification_report(y, preds, target_names=labels, digits=4)
 df_report = pd.DataFrame(report_dict).T
-report_csv_path = os.path.join(tables_dir, 'classification_report_best.csv')
+report_csv_path = os.path.join(tables_dir, 'classification_report_argmax.csv')
 df_report.to_csv(report_csv_path, encoding='utf-8-sig')
 
-# 3. Bảng Phân tích dung sai sai số (Tolerance Analysis CSV)
-tol_0 = float((preds_best == y).mean())
-tol_1 = float((np.abs(preds_best - y) <= 1).mean())
-tol_2 = float((np.abs(preds_best - y) <= 2).mean())
+# 3. Tolerance & Error Analysis CSV (plain argmax)
+n_total = len(y)
+top1_cnt = int((abs_err == 0).sum())
+tol1_cnt = int((abs_err <= 1).sum())
+tol2_cnt = int((abs_err <= 2).sum())
+sev_cnt = int((abs_err >= 2).sum())
+mae_val = float(abs_err.mean())
 
 df_tol = pd.DataFrame({
-    'Mức dung sai cho phép': [
+    'Chỉ số đánh giá (Plain Argmax OOF)': [
         'Chính xác tuyệt đối Top-1 (Sai số 0 người)',
-        'Dung sai chấp nhận sai lệch ±1 người',
-        'Dung sai chấp nhận sai lệch ±2 người'
+        'Sai số tuyệt đối trung bình (MAE - người)',
+        'Dung sai ±1 người (chỉ số phụ cho bài toán thứ tự)',
+        'Lỗi nghiêm trọng (|Sai số| ≥ 2 người)',
+        'Dung sai ±2 người'
     ],
-    'Số mẫu nhận diện đúng': [
-        int((preds_best == y).sum()),
-        int((np.abs(preds_best - y) <= 1).sum()),
-        int((np.abs(preds_best - y) <= 2).sum())
+    'Số mẫu / Giá trị': [
+        f'{top1_cnt}/{n_total}',
+        f'{mae_val:.3f}',
+        f'{tol1_cnt}/{n_total}',
+        f'{sev_cnt}/{n_total}',
+        f'{tol2_cnt}/{n_total}'
     ],
-    'Tổng số mẫu': [len(y), len(y), len(y)],
-    'Độ chính xác (%)': [
-        round(tol_0 * 100, 2),
-        round(tol_1 * 100, 2),
-        round(tol_2 * 100, 2)
+    'Tỷ lệ (%)': [
+        round(top1_cnt / n_total * 100, 2),
+        None,
+        round(tol1_cnt / n_total * 100, 2),
+        round(sev_cnt / n_total * 100, 2),
+        round(tol2_cnt / n_total * 100, 2)
     ]
 })
 tol_csv_path = os.path.join(tables_dir, 'tolerance_analysis.csv')
 df_tol.to_csv(tol_csv_path, index=False, encoding='utf-8-sig')
 
-# 4. Bảng So sánh tổng quan Trước vs Sau hiệu chuẩn (Overall Comparison CSV)
-orig_tol0 = float((preds_orig == y).mean())
-orig_tol1 = float((np.abs(preds_orig - y) <= 1).mean())
-orig_tol2 = float((np.abs(preds_orig - y) <= 2).mean())
-orig_macro_f1 = 0.6278
-orig_weighted_f1 = 0.5940
+# 4. Update results/metrics_summary.txt (plain argmax only, strip calibrated section)
+per_class_lines = []
+for cls_id in range(config.NUM_CLASSES):
+    mask_c = (y == cls_id)
+    err_c = abs_err[mask_c]
+    mae_c = float(err_c.mean())
+    sev_c = float((err_c >= 2).mean()) * 100.0
+    per_class_lines.append(
+        f"  {labels[cls_id]:<10s} | MAE: {mae_c:.3f} | Severe (>=2): {sev_c:5.2f}% ({int((err_c >= 2).sum())}/{int(mask_c.sum())})"
+    )
 
-best_macro_f1 = report_dict['macro avg']['f1-score']
-best_weighted_f1 = report_dict['weighted avg']['f1-score']
+summary_path = os.path.join(config.RESULTS_DIR, 'metrics_summary.txt')
+with open(summary_path, 'w', encoding='utf-8') as f:
+    f.write("BÁO CÁO KẾT QUẢ MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI) — PLAIN ARGMAX OOF\n")
+    f.write("=" * 60 + "\n")
+    f.write(f"Top-1 Accuracy:        {top1_cnt/n_total*100:.2f}% ({top1_cnt}/{n_total})\n")
+    f.write(f"MAE (people):          {mae_val:.3f}\n")
+    f.write(f"Tolerance ±1 Accuracy: {tol1_cnt/n_total*100:.2f}% ({tol1_cnt}/{n_total}) [secondary metric]\n")
+    f.write(f"Severe Error (>=2):    {sev_cnt/n_total*100:.2f}% ({sev_cnt}/{n_total})\n")
+    f.write("Best Val Loss:         0.7007\n\n")
+    f.write("Per-class MAE & Severe Error (>=2):\n")
+    f.write("\n".join(per_class_lines) + "\n\n")
+    f.write("Classification Report:\n")
+    f.write(report_str + "\n\n")
+    f.write("Confusion Matrix:\n")
+    f.write(str(cm) + "\n")
 
-df_comp = pd.DataFrame({
-    'Chỉ số đánh giá': [
-        'Top-1 Exact Accuracy (Độ chính xác tuyệt đối)',
-        'Tolerance ±1 Accuracy (Dung sai ±1 người)',
-        'Tolerance ±2 Accuracy (Dung sai ±2 người)',
-        'Macro Average F1-Score',
-        'Weighted Average F1-Score'
-    ],
-    'Mô hình Gốc (Standard Argmax)': [
-        f'{orig_tol0*100:.2f}%',
-        f'{orig_tol1*100:.2f}%',
-        f'{orig_tol2*100:.2f}%',
-        f'{orig_macro_f1:.4f}',
-        f'{orig_weighted_f1:.4f}'
-    ],
-    'Sau Hiệu Chuẩn Ngưỡng (Calibrated Cutoffs)': [
-        f'{tol_0*100:.2f}%',
-        f'{tol_1*100:.2f}%',
-        f'{tol_2*100:.2f}%',
-        f'{best_macro_f1:.4f}',
-        f'{best_weighted_f1:.4f}'
-    ],
-    'Mức cải thiện': [
-        f'+{(tol_0 - orig_tol0)*100:.2f}%',
-        f'+{(tol_1 - orig_tol1)*100:.2f}%',
-        f'+{(tol_2 - orig_tol2)*100:.2f}%',
-        f'+{best_macro_f1 - orig_macro_f1:.4f}',
-        f'+{best_weighted_f1 - orig_weighted_f1:.4f}'
-    ]
-})
-comp_csv_path = os.path.join(tables_dir, 'overall_comparison.csv')
-df_comp.to_csv(comp_csv_path, index=False, encoding='utf-8-sig')
-
-# 5. Vẽ đồ thị đơn Confusion Matrix chất lượng xuất bản 300 DPI
-fig, ax = plt.subplots(figsize=(8.5, 7.5), dpi=300)
-cm_norm = cm_best.astype('float') / (cm_best.sum(axis=1)[:, np.newaxis] + 1e-9)
-im = ax.matshow(cm_norm, cmap='Blues', vmin=0, vmax=1.0)
-cbar = fig.colorbar(im, fraction=0.046, pad=0.04)
-cbar.set_label('Tỷ lệ nhận diện chuẩn hóa', fontsize=11, fontweight='bold', labelpad=10)
-
-ax.set_xticks(range(6))
-ax.set_yticks(range(6))
-ax.set_xticklabels(labels, fontsize=10, fontweight='bold')
-ax.set_yticklabels(labels, fontsize=10, fontweight='bold')
-
-for i in range(6):
-    for j in range(6):
-        cnt = cm_best[i, j]
-        pct = cm_norm[i, j] * 100
-        text_color = 'white' if cm_norm[i, j] > 0.5 else 'black'
-        ax.text(j, i, f'{cnt}\n({pct:.1f}%)', ha='center', va='center', color=text_color, fontsize=10, fontweight='bold')
-
-ax.set_xlabel('Dự đoán của Mô hình (Predicted Count)', fontsize=12, fontweight='bold', labelpad=12)
-ax.set_ylabel('Số người Thực tế (Ground Truth)', fontsize=12, fontweight='bold', labelpad=14)
-ax.set_title('Confusion Matrix', fontsize=13, fontweight='bold', pad=22)
-fig_single_path = os.path.join(config.FIGURE_DIR, 'confusion_matrix_best_single.png')
-plt.savefig(fig_single_path, bbox_inches='tight', pad_inches=0.25, dpi=300)
-plt.close()
-
-print('Đã xuất thành công toàn bộ số liệu và đồ thị xuất bản:')
-print(f'1. {cm_csv_path}')
-print(f'2. {report_csv_path}')
-print(f'3. {tol_csv_path}')
-print(f'4. {comp_csv_path}')
-print(f'5. {fig_single_path}')
-
+print("Exported plain-Argmax tables & metrics summary:")
+print(f"1. {cm_csv_path}")
+print(f"2. {report_csv_path}")
+print(f"3. {tol_csv_path}")
+print(f"4. {summary_path}")
+print(f"Verified Argmax OOF: Top-1={top1_cnt/n_total*100:.2f}% | ±1={tol1_cnt/n_total*100:.2f}% | MAE={mae_val:.3f} | Severe>=2={sev_cnt/n_total*100:.2f}%")
+print(f"Macro F1={report_dict['macro avg']['f1-score']:.4f} | Weighted F1={report_dict['weighted avg']['f1-score']:.4f}")

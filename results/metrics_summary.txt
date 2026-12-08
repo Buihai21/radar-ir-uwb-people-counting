@@ -1,8 +1,18 @@
-BÁO CÁO KẾT QUẢ TỐI ƯU HÓA MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI)
+BÁO CÁO KẾT QUẢ MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI) — PLAIN ARGMAX OOF
 ============================================================
-Top-1 Accuracy:       58.69%
-Tolerance ±1 Accuracy: 95.44%
+Top-1 Accuracy:        58.69% (1145/1951)
+MAE (people):          0.466
+Tolerance ±1 Accuracy: 95.44% (1862/1951) [secondary metric]
+Severe Error (>=2):    4.56% (89/1951)
 Best Val Loss:         0.7007
+
+Per-class MAE & Severe Error (>=2):
+  0 người    | MAE: 0.187 | Severe (>=2):  4.95% (9/182)
+  1 người    | MAE: 0.249 | Severe (>=2):  0.00% (0/193)
+  2 người    | MAE: 0.451 | Severe (>=2):  7.64% (22/288)
+  3 người    | MAE: 0.664 | Severe (>=2):  4.28% (13/304)
+  4 người    | MAE: 0.596 | Severe (>=2):  6.78% (29/428)
+  5 người    | MAE: 0.432 | Severe (>=2):  2.88% (16/556)
 
 Classification Report:
               precision    recall  f1-score   support
@@ -26,10 +36,3 @@ Confusion Matrix:
  [  1   0  71 116 104  12]
  [  0   1  28  48 203 148]
  [  0   1   6   9 200 340]]
-
-============================================================
-KẾT QUẢ SAU KHI HIỆU CHUẨN NGƯỠNG TỐI ƯU (THRESHOLD CALIBRATION):
-============================================================
-Calibrated Top-1 Accuracy:       60.79% (Tăng +2.10%)
-Calibrated Tolerance ±1 Accuracy: 95.64% (Tăng +0.21%)
-Bộ ngưỡng cắt tối ưu:            [0.6694, 1.3038, 2.5853, 3.355, 4.173]

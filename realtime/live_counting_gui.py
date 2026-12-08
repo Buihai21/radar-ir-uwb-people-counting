@@ -53,26 +53,9 @@ class LiveCountingApp:
         self.frame_counter = 0
 
         self.models = []
-        self.calib_config = None
         self.load_model()
-        self.load_calibration_thresholds()
         self.setup_ui()
         self.find_default_csv()
-
-    def load_calibration_thresholds(self):
-        """Nạp bộ ngưỡng tối ưu hóa từ results/optimal_thresholds.json (nếu có)."""
-        calib_file = os.path.join(config.RESULTS_DIR, "optimal_thresholds.json")
-        if os.path.exists(calib_file):
-            try:
-                with open(calib_file, "r", encoding="utf-8") as f:
-                    self.calib_config = json.load(f)
-                method_name = self.calib_config.get("method_name", "Ngưỡng tùy biến")
-                print(f"[HIỆU CHUẨN] Đã kích hoạt bộ ngưỡng tối ưu: {method_name}")
-                if "cutoffs" in self.calib_config:
-                    print(f"             Ngưỡng cắt: {self.calib_config['cutoffs']}")
-            except Exception as e:
-                print(f"[CẢNH BÁO] Không đọc được file ngưỡng {calib_file}: {e}")
-                self.calib_config = None
 
     def load_model(self):
         """Nạp các mô hình ensemble từ results/ensemble/ hoặc mô hình đơn best_model.pth."""
@@ -386,27 +369,7 @@ class LiveCountingApp:
                         p = torch.softmax(logits, dim=1).squeeze(0).cpu().numpy()
                         all_probs.append(p)
                     probs = np.mean(all_probs, axis=0)
-
-                    # Áp dụng bộ ngưỡng tối ưu hóa (Threshold Calibration) nếu có
-                    if getattr(self, 'calib_config', None) and self.calib_config.get("method") == "cumulative_cutoffs":
-                        alphas = self.calib_config.get("alphas", [])
-                        pred_idx = 0
-                        for k, a in enumerate(alphas, 1):
-                            s_k = float(np.sum(probs[k:]))
-                            if s_k >= a:
-                                pred_idx += 1
-                    elif getattr(self, 'calib_config', None) and self.calib_config.get("method") == "ordinal_cutoffs":
-                        cutoffs = self.calib_config.get("cutoffs", [])
-                        exp_count = float(np.sum(probs * np.arange(len(probs))))
-                        pred_idx = 0
-                        for i, th in enumerate(cutoffs):
-                            if exp_count >= th:
-                                pred_idx = i + 1
-                    elif getattr(self, 'calib_config', None) and self.calib_config.get("method") == "class_multipliers":
-                        mults = np.array(self.calib_config.get("class_multipliers", [1.0] * config.NUM_CLASSES))
-                        pred_idx = int(np.argmax(probs * mults))
-                    else:
-                        pred_idx = int(np.argmax(probs))
+                    pred_idx = int(np.argmax(probs))
 
                 self.latest_pred_label = config.CLASS_LABELS[pred_idx]
                 self.latest_confidences = probs

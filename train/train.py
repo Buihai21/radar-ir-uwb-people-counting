@@ -4,7 +4,7 @@ Pipeline Huấn Luyện & Tối Ưu Hóa Trọng Số (High-Performance Training
 Tích hợp:
   1. Tự động tính trọng số cân bằng lớp (Inverse Class Frequency Weights)
   2. Tăng cường dữ liệu trực tuyến (Online Data Augmentation: Jitter, Scaling, Time Roll)
-  3. Mạng RadarResNet kèm Squeeze-and-Excitation Attention
+  3. Mạng RadarResNet kèm Asymmetric Radar-CBAM
   4. Lập lịch học Cosine Annealing + Optimizer AdamW
   5. Đánh giá OOF độc lập từng fold và Đánh giá 5-Fold Soft Ensemble (Bầu cử mềm)
   6. Lưu mô hình tốt nhất vào results/best_model.pth và toàn bộ fold vào results/ensemble/
@@ -502,12 +502,28 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
 
     overall_top1 = (final_preds == final_targets).mean()
     overall_tol1 = (np.abs(final_preds - final_targets) <= 1).mean()
+    overall_mae = float(np.abs(final_preds - final_targets).mean())
+    overall_severe = (np.abs(final_preds - final_targets) >= 2).mean()
+    severe_count = int((np.abs(final_preds - final_targets) >= 2).sum())
+
+    per_class_lines = []
+    for cls_id in range(config.NUM_CLASSES):
+        mask_c = (final_targets == cls_id)
+        if mask_c.any():
+            err_c = np.abs(final_preds[mask_c] - final_targets[mask_c])
+            mae_c = float(err_c.mean())
+            sev_c = float((err_c >= 2).mean()) * 100.0
+            per_class_lines.append(
+                f"  {config.CLASS_LABELS[cls_id]:<10s} | MAE: {mae_c:.3f} | Severe (>=2): {sev_c:5.2f}% ({int((err_c >= 2).sum())}/{int(mask_c.sum())})"
+            )
 
     print("\n" + "#" * 70)
-    print("BÁO CÁO ĐÁNH GIÁ TỔNG THỂ TỐI ƯU (OPTIMIZED OUT-OF-FOLD REPORT)")
+    print("BÁO CÁO ĐÁNH GIÁ TỔNG THỂ ARGMAX (OUT-OF-FOLD REPORT)")
     print("#" * 70)
     print(f"1. Độ chính xác tuyệt đối (Top-1 Accuracy):  {overall_top1*100:.2f}%")
-    print(f"2. Độ chính xác dung sai ±1 (Tolerance ±1):   {overall_tol1*100:.2f}%")
+    print(f"2. Sai số tuyệt đối trung bình (MAE):        {overall_mae:.3f} người")
+    print(f"3. Độ chính xác dung sai ±1 (chỉ số phụ):    {overall_tol1*100:.2f}%")
+    print(f"4. Lỗi nghiêm trọng (|Sai số| >= 2 người):   {overall_severe*100:.2f}% ({severe_count}/{len(final_targets)})")
     print("-" * 70)
 
     report_str = classification_report(
@@ -527,46 +543,26 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
         curves_path = os.path.join(figure_save_dir, "training_curves.png")
         plot_and_save_training_curves(best_history, curves_path)
 
-    # 7. Ghi tóm tắt định lượng
+    # 7. Ghi tóm tắt định lượng (Plain Argmax OOF — không hiệu chuẩn ngưỡng)
     with open(summary_txt, "w", encoding="utf-8") as f:
-        f.write("BÁO CÁO KẾT QUẢ TỐI ƯU HÓA MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI)\n")
+        f.write("BÁO CÁO KẾT QUẢ MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI) — PLAIN ARGMAX OOF\n")
         f.write("=" * 60 + "\n")
-        f.write(f"Top-1 Accuracy:       {overall_top1*100:.2f}%\n")
-        f.write(f"Tolerance ±1 Accuracy: {overall_tol1*100:.2f}%\n")
+        f.write(f"Top-1 Accuracy:        {overall_top1*100:.2f}% ({int((final_preds == final_targets).sum())}/{len(final_targets)})\n")
+        f.write(f"MAE (people):          {overall_mae:.3f}\n")
+        f.write(f"Tolerance ±1 Accuracy: {overall_tol1*100:.2f}% ({int((np.abs(final_preds - final_targets) <= 1).sum())}/{len(final_targets)})\n")
+        f.write(f"Severe Error (>=2):    {overall_severe*100:.2f}% ({severe_count}/{len(final_targets)})\n")
         f.write(f"Best Val Loss:         {best_global_val_loss:.4f}\n\n")
+        f.write("Per-class MAE & Severe Error (>=2):\n")
+        f.write("\n".join(per_class_lines) + "\n\n")
         f.write("Classification Report:\n")
         f.write(report_str + "\n\n")
         f.write("Confusion Matrix:\n")
         f.write(str(cm) + "\n")
     print(f"[BÁO CÁO] Đã lưu tóm tắt định lượng vào: {summary_txt}")
 
-    # 8. Tự động lưu xác suất OOF và Hiệu chuẩn bộ ngưỡng tối ưu (Threshold Calibration)
+    # 8. Lưu xác suất OOF để phục vụ phân tích tái lập (không hiệu chuẩn ngưỡng)
     oof_npy_path = os.path.join(models_save_dir if target_run_dir else config.RESULTS_DIR, "oof_probs.npy")
     np.save(oof_npy_path, oof_probs)
-    try:
-        from train.calibrate_thresholds import run_calibration
-        opt_cfg, calib_acc, calib_tol, report_text = run_calibration(
-            probs=final_probs,
-            y=final_targets,
-            output_dir=target_run_dir if target_run_dir else config.RESULTS_DIR,
-            figure_dir=figure_save_dir
-        )
-
-        # Luôn đồng bộ cấu hình ngưỡng tối ưu về results/optimal_thresholds.json để Realtime sử dụng
-        root_opt_json = os.path.join(config.RESULTS_DIR, "optimal_thresholds.json")
-        with open(root_opt_json, "w", encoding="utf-8") as f:
-            json.dump(opt_cfg, f, indent=2, ensure_ascii=False)
-
-        # Cập nhật kết quả hiệu chuẩn vào summary_txt
-        with open(summary_txt, "a", encoding="utf-8") as f:
-            f.write("\n" + "=" * 60 + "\n")
-            f.write("KẾT QUẢ SAU KHI HIỆU CHUẨN NGƯỠNG TỐI ƯU (THRESHOLD CALIBRATION):\n")
-            f.write("=" * 60 + "\n")
-            f.write(f"Calibrated Top-1 Accuracy:       {calib_acc*100:.2f}% (Tăng +{(calib_acc - overall_top1)*100:.2f}%)\n")
-            f.write(f"Calibrated Tolerance ±1 Accuracy: {calib_tol*100:.2f}% (Tăng +{(calib_tol - overall_tol1)*100:.2f}%)\n")
-            f.write(f"Bộ ngưỡng cắt tối ưu:            {opt_cfg.get('cutoffs', [])}\n")
-    except Exception as e:
-        print(f"[CẢNH BÁO] Không thể tự động chạy hiệu chuẩn ngưỡng: {e}")
 
     if target_run_dir is not None:
         return target_run_dir

@@ -34,7 +34,6 @@ def print_banner():
     print(" [2] Tiền xử lý & Cắt Cửa sổ Đóng gói Cache (preprocessing/signal_filters.py)")
     print(" [3] Huấn luyện Mô hình RadarResNet & Đánh giá (train/train.py)")
     print(" [4] Giao diện Giám sát Suy luận Realtime   (realtime/live_counting_gui.py)")
-    print(" [5] Tối ưu hóa Bộ Ngưỡng Nhận diện         (train/calibrate_thresholds.py)")
     print(" [0] Thoát chương trình")
     print("=" * 70)
 
@@ -56,7 +55,7 @@ def run_module(script_rel_path):
 def main():
     while True:
         print_banner()
-        choice = input("Vui lòng chọn chức năng [0-5]: ").strip()
+        choice = input("Vui lòng chọn chức năng [0-4]: ").strip()
 
         if choice == "1":
             run_module(os.path.join("moitruong", "collect_data_gui.py"))
@@ -66,13 +65,11 @@ def main():
             run_module(os.path.join("train", "train.py"))
         elif choice == "4":
             run_module(os.path.join("realtime", "live_counting_gui.py"))
-        elif choice == "5":
-            run_module(os.path.join("train", "calibrate_thresholds.py"))
         elif choice == "0":
             print("\nTạm biệt!")
             break
         else:
-            print("\n[CẢNH BÁO] Lựa chọn không hợp lệ, vui lòng nhập từ 0 đến 5.")
+            print("\n[CẢNH BÁO] Lựa chọn không hợp lệ, vui lòng nhập từ 0 đến 4.")
 
 
 if __name__ == '__main__':
