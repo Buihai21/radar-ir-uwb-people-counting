@@ -9,6 +9,10 @@ env/
 # Raw radar dataset & cache (1.17 GB — exceeds GitHub file size limits)
 data/
 
+# Avoid duplicating 22MB .pth weights inside archived run dirs (canonical weights live in results/)
+results/runs/*/models/
+results/runs/*/figures/
+
 # Office temporary lock files
 ~$*.docx
 ~$*.pptx

@@ -184,29 +184,83 @@ def plot_and_save_confusion_matrix(cm, class_labels, save_path, title="Ma trận
     print(f"[ĐỒ THỊ] Đã lưu ma trận nhầm lẫn tại: {save_path}")
 
 
-def plot_and_save_training_curves(history, save_path):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5), dpi=300)
-    epochs_range = range(1, len(history['train_loss']) + 1)
+def plot_and_save_training_curves(all_fold_histories, save_path):
+    """
+    Vẽ đường cong huấn luyện Trung bình 5 fold ± độ lệch chuẩn (5-Fold Mean ± Std),
+    căn theo số epoch ngắn nhất chung của 5 fold.
+    Panel trái: Train Loss & Val Loss + đánh dấu Best epoch (Val Loss trung bình thấp nhất).
+    Panel phải: Train Top-1 Acc & Val Top-1 Acc (2 đường chính) + Val dung sai ±1 (chỉ số phụ, nét đứt).
+    """
+    if isinstance(all_fold_histories, dict):
+        all_fold_histories = [all_fold_histories]
+    all_fold_histories = [h for h in all_fold_histories if h and len(h.get('train_loss', [])) > 0]
+    if not all_fold_histories:
+        return
 
-    ax1.plot(epochs_range, history['train_loss'], label='Train Loss', color='#1976D2', linewidth=2)
-    ax1.plot(epochs_range, history['val_loss'], label='Val Loss', color='#D32F2F', linewidth=2, linestyle='--')
-    ax1.set_xlabel('Epoch', fontsize=11, fontweight='bold')
-    ax1.set_ylabel('Loss', fontsize=11, fontweight='bold')
-    ax1.set_title('Đường cong Hàm Mất Mát (Loss)', fontsize=12, fontweight='bold')
+    n_folds = len(all_fold_histories)
+    min_epochs = min(len(h['train_loss']) for h in all_fold_histories)
+    epochs_range = np.arange(1, min_epochs + 1)
+
+    tr_loss = np.array([h['train_loss'][:min_epochs] for h in all_fold_histories], dtype=float)
+    va_loss = np.array([h['val_loss'][:min_epochs] for h in all_fold_histories], dtype=float)
+    tr_acc = np.array([h['train_acc'][:min_epochs] for h in all_fold_histories], dtype=float) * 100.0
+    va_acc = np.array([h['val_acc'][:min_epochs] for h in all_fold_histories], dtype=float) * 100.0
+    va_tol = np.array([h['val_tol_acc'][:min_epochs] for h in all_fold_histories], dtype=float) * 100.0
+
+    tr_loss_m, tr_loss_s = tr_loss.mean(axis=0), tr_loss.std(axis=0)
+    va_loss_m, va_loss_s = va_loss.mean(axis=0), va_loss.std(axis=0)
+    tr_acc_m, tr_acc_s = tr_acc.mean(axis=0), tr_acc.std(axis=0)
+    va_acc_m, va_acc_s = va_acc.mean(axis=0), va_acc.std(axis=0)
+    va_tol_m, va_tol_s = va_tol.mean(axis=0), va_tol.std(axis=0)
+
+    best_idx = int(np.argmin(va_loss_m))
+    best_epoch = int(epochs_range[best_idx])
+    best_val_loss_mean = float(va_loss_m[best_idx])
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.6), dpi=300)
+
+    # Panel trái: Loss (Hàm mất mát)
+    ax1.plot(epochs_range, tr_loss_m, label='Train Loss (Hàm mất mát huấn luyện)', color='#1976D2', linewidth=2.2)
+    ax1.fill_between(epochs_range, tr_loss_m - tr_loss_s, tr_loss_m + tr_loss_s, color='#1976D2', alpha=0.15)
+    ax1.plot(epochs_range, va_loss_m, label='Val Loss (Hàm mất mát kiểm định)', color='#D32F2F', linewidth=2.2)
+    ax1.fill_between(epochs_range, va_loss_m - va_loss_s, va_loss_m + va_loss_s, color='#D32F2F', alpha=0.15)
+
+    ax1.axvline(best_epoch, color='#D97706', linestyle='--', linewidth=1.6)
+    ax1.scatter([best_epoch], [best_val_loss_mean], color='#D97706', s=65, zorder=5)
+    ax1.annotate(
+        f'Best epoch: {best_epoch}\n(Val Loss TB thấp nhất = {best_val_loss_mean:.4f})',
+        xy=(best_epoch, best_val_loss_mean),
+        xytext=(min(best_epoch + 2, max(1, min_epochs - 14)), best_val_loss_mean + max(0.18, float(va_loss_s[best_idx]))),
+        arrowprops=dict(arrowstyle='->', color='#B45309', lw=1.3),
+        fontsize=8.8, fontweight='bold', color='#78350F',
+        bbox=dict(boxstyle='round,pad=0.3', fc='#FEF3C7', ec='#F59E0B', lw=1.0)
+    )
+    ax1.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.5, fontweight='bold')
+    ax1.set_ylabel('Loss (Hàm mất mát)', fontsize=10.5, fontweight='bold')
+    ax1.set_title(f'Hàm Mất Mát (Loss) — Trung bình {n_folds} fold ± độ lệch chuẩn', fontsize=11.2, fontweight='bold')
     ax1.grid(True, linestyle=':', alpha=0.6)
-    ax1.legend(fontsize=10)
+    ax1.legend(fontsize=8.8, loc='upper right')
 
-    ax2.plot(epochs_range, [a * 100 for a in history['train_acc']], label='Train Top-1 Acc', color='#388E3C', linewidth=2)
-    ax2.plot(epochs_range, [a * 100 for a in history['val_tol_acc']], label='Val Dung sai ±1', color='#7B1FA2', linewidth=1.8, linestyle=':')
-    ax2.set_xlabel('Epoch', fontsize=11, fontweight='bold')
-    ax2.set_ylabel('Độ chính xác (%)', fontsize=11, fontweight='bold')
-    ax2.set_title('Đường cong Độ chính xác (Accuracy)', fontsize=12, fontweight='bold')
-    ax2.set_ylim(55, 102)
+    # Panel phải: Accuracy (Độ chính xác)
+    ax2.plot(epochs_range, tr_acc_m, label='Train Top-1 Acc (Độ chính xác tuyệt đối huấn luyện)', color='#388E3C', linewidth=2.2)
+    ax2.fill_between(epochs_range, np.clip(tr_acc_m - tr_acc_s, 0, 100), np.clip(tr_acc_m + tr_acc_s, 0, 100), color='#388E3C', alpha=0.14)
+    ax2.plot(epochs_range, va_acc_m, label='Val Top-1 Acc (Độ chính xác tuyệt đối kiểm định)', color='#1976D2', linewidth=2.2)
+    ax2.fill_between(epochs_range, np.clip(va_acc_m - va_acc_s, 0, 100), np.clip(va_acc_m + va_acc_s, 0, 100), color='#1976D2', alpha=0.14)
+    ax2.plot(epochs_range, va_tol_m, label='Val Dung sai ±1 (chỉ số phụ)', color='#7B1FA2', linewidth=1.8, linestyle='--')
+    ax2.fill_between(epochs_range, np.clip(va_tol_m - va_tol_s, 0, 100), np.clip(va_tol_m + va_tol_s, 0, 100), color='#7B1FA2', alpha=0.10)
+
+    ax2.axvline(best_epoch, color='#D97706', linestyle='--', linewidth=1.4, alpha=0.8)
+    ax2.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.5, fontweight='bold')
+    ax2.set_ylabel('Độ chính xác / Accuracy (%)', fontsize=10.5, fontweight='bold')
+    ax2.set_title(f'Độ Chính Xác (Accuracy) — Trung bình {n_folds} fold ± độ lệch chuẩn', fontsize=11.2, fontweight='bold')
+    ax2.set_ylim(0, 104)
     ax2.grid(True, linestyle=':', alpha=0.6)
-    ax2.legend(fontsize=10, loc='lower right')
+    ax2.legend(fontsize=8.5, loc='lower right')
 
-    plt.tight_layout()
-    plt.savefig(save_path)
+    fig.suptitle(f'Đường Cong Huấn Luyện — Trung bình {n_folds} fold ± độ lệch chuẩn (căn đến Epoch chung {min_epochs})',
+                 fontsize=12.5, fontweight='bold', y=0.99)
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.savefig(save_path, dpi=300, bbox_inches='tight')
     plt.close()
     print(f"[ĐỒ THỊ] Đã lưu đường cong huấn luyện tại: {save_path}")
 
@@ -293,11 +347,10 @@ def export_run_metadata(run_dir, folds_iter, file_ids):
     with open(os.path.join(run_dir, "split.json"), "w", encoding="utf-8") as f:
         json.dump(split_data, f, indent=2, ensure_ascii=False)
 
-    # 4. history.csv (header present)
+    # 4. history.csv (header with fold column)
     hist_file = os.path.join(run_dir, "history.csv")
-    if not os.path.exists(hist_file):
-        with open(hist_file, "w", encoding="utf-8") as f:
-            f.write("epoch,train_loss,val_loss,train_acc,val_acc,val_tol_acc\n")
+    with open(hist_file, "w", encoding="utf-8") as f:
+        f.write("fold,epoch,train_loss,val_loss,train_acc,val_acc,val_tol_acc\n")
 
 
 def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train"):
@@ -338,7 +391,8 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
     try:
         splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=42)
         folds_iter = list(splitter.split(X, y, groups=file_ids))
-    except Exception:
+    except Exception as e:
+        print(f"[CẢNH BÁO] StratifiedGroupKFold thất bại ({e}) -> Đang rơi về GroupKFold dự phòng!", flush=True)
         splitter = GroupKFold(n_splits=n_splits)
         folds_iter = list(splitter.split(X, y, groups=file_ids))
 
@@ -377,7 +431,9 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
         figure_save_dir = config.FIGURE_DIR
         model_save_path = config.MODEL_PATH
         summary_txt = os.path.join(config.RESULTS_DIR, "metrics_summary.txt")
-        history_csv_path = None
+        history_csv_path = os.path.join(config.RESULTS_DIR, "history.csv")
+        with open(history_csv_path, "w", encoding="utf-8") as f:
+            f.write("fold,epoch,train_loss,val_loss,train_acc,val_acc,val_tol_acc\n")
 
     oof_probs = np.zeros((num_samples, config.NUM_CLASSES), dtype=np.float32)
     oof_targets = np.zeros(num_samples, dtype=np.int64)
@@ -386,6 +442,7 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
     best_global_val_loss = float('inf')
     best_model_state = None
     best_history = None
+    all_fold_histories = []
 
     criterion = OrdinalCrossEntropyLoss(class_weights=class_weights_tensor, center_prob=0.94)
 
@@ -455,6 +512,10 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
             fold_history['val_acc'].append(val_acc)
             fold_history['val_tol_acc'].append(val_tol)
 
+            if history_csv_path:
+                with open(history_csv_path, "a", encoding="utf-8") as hf:
+                    hf.write(f"{fold_idx},{epoch},{train_loss:.6f},{val_loss:.6f},{train_acc:.6f},{val_acc:.6f},{val_tol:.6f}\n")
+
             if val_loss < fold_best_loss:
                 fold_best_loss = val_loss
                 fold_best_state = copy.deepcopy(model.state_dict())
@@ -481,6 +542,7 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
         oof_probs[val_idx] = probs
         oof_targets[val_idx] = targets
         oof_mask[val_idx] = True
+        all_fold_histories.append(fold_history)
 
         if val_loss < best_global_val_loss:
             best_global_val_loss = val_loss
@@ -539,9 +601,9 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
     cm_path = os.path.join(figure_save_dir, "confusion_matrix.png")
     plot_and_save_confusion_matrix(cm, config.CLASS_LABELS, cm_path)
 
-    if best_history:
-        curves_path = os.path.join(figure_save_dir, "training_curves.png")
-        plot_and_save_training_curves(best_history, curves_path)
+    if all_fold_histories:
+        curves_path = os.path.join(figure_save_dir, "duong_cong_huan_luyen.png")
+        plot_and_save_training_curves(all_fold_histories, curves_path)
 
     # 7. Ghi tóm tắt định lượng (Plain Argmax OOF — không hiệu chuẩn ngưỡng)
     with open(summary_txt, "w", encoding="utf-8") as f:
@@ -561,7 +623,7 @@ def run_pipeline(dry_run: bool = False, run_dir: str = None, tag: str = "train")
     print(f"[BÁO CÁO] Đã lưu tóm tắt định lượng vào: {summary_txt}")
 
     # 8. Lưu xác suất OOF để phục vụ phân tích tái lập (không hiệu chuẩn ngưỡng)
-    oof_npy_path = os.path.join(models_save_dir if target_run_dir else config.RESULTS_DIR, "oof_probs.npy")
+    oof_npy_path = os.path.join(target_run_dir if target_run_dir else config.RESULTS_DIR, "oof_probs.npy")
     np.save(oof_npy_path, oof_probs)
 
     if target_run_dir is not None:

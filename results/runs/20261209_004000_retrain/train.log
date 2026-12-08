@@ -1,0 +1,307 @@
+
+[NẠP DỮ LIỆU] Đang nạp cache từ: C:\Users\buiha\Desktop\counting 0_5\data\cache\processed_dataset.npz
+- Tổng số mẫu cửa sổ: 1951
+- Tổng số file đo độc lập: 25 files
+- Thiết bị tính toán: cuda
+- Trọng số cân bằng lớp: ['1.26', '1.22', '1.00', '0.97', '0.82', '0.72']
+- Chiến lược kiểm thử: 5-Fold Cross-Validation theo cấp độ tệp đo (No Leakage).
+
+======================================================================
+BẮT ĐẦU HUẤN LUYỆN TỐI ƯU HÓA 5-FOLD CROSS-VALIDATION
+======================================================================
+
+>>> [FOLD 1/5]: Train 1523 mẫu (19 files) | Val 428 mẫu (6 files)
+  Epoch [001/100] - Train Loss: 1.3035 | Train Acc: 38.67% | Val Loss: 1.0324 | Val Acc: 56.31% | Val Dung sai ±1: 80.37%
+  Epoch [002/100] - Train Loss: 1.0147 | Train Acc: 51.74% | Val Loss: 1.2144 | Val Acc: 56.07% | Val Dung sai ±1: 77.34%
+  Epoch [003/100] - Train Loss: 0.9136 | Train Acc: 56.53% | Val Loss: 1.3398 | Val Acc: 53.27% | Val Dung sai ±1: 79.44%
+  Epoch [004/100] - Train Loss: 0.8851 | Train Acc: 57.72% | Val Loss: 2.1503 | Val Acc: 45.56% | Val Dung sai ±1: 68.69%
+  Epoch [005/100] - Train Loss: 0.8231 | Train Acc: 61.92% | Val Loss: 1.2189 | Val Acc: 57.01% | Val Dung sai ±1: 83.64%
+  Epoch [006/100] - Train Loss: 0.8009 | Train Acc: 64.02% | Val Loss: 1.2549 | Val Acc: 37.38% | Val Dung sai ±1: 80.84%
+  Epoch [007/100] - Train Loss: 0.7701 | Train Acc: 64.02% | Val Loss: 1.3763 | Val Acc: 33.88% | Val Dung sai ±1: 77.57%
+  Epoch [008/100] - Train Loss: 0.7429 | Train Acc: 67.04% | Val Loss: 1.0949 | Val Acc: 61.21% | Val Dung sai ±1: 90.42%
+  Epoch [009/100] - Train Loss: 0.7046 | Train Acc: 70.26% | Val Loss: 0.7883 | Val Acc: 68.22% | Val Dung sai ±1: 96.73%
+  Epoch [010/100] - Train Loss: 0.6815 | Train Acc: 70.52% | Val Loss: 1.4766 | Val Acc: 54.91% | Val Dung sai ±1: 81.78%
+  Epoch [011/100] - Train Loss: 0.6669 | Train Acc: 72.55% | Val Loss: 0.8689 | Val Acc: 67.29% | Val Dung sai ±1: 96.03%
+  Epoch [012/100] - Train Loss: 0.6281 | Train Acc: 75.31% | Val Loss: 1.0584 | Val Acc: 50.00% | Val Dung sai ±1: 93.93%
+  Epoch [013/100] - Train Loss: 0.6022 | Train Acc: 76.10% | Val Loss: 1.3276 | Val Acc: 60.75% | Val Dung sai ±1: 87.38%
+  Epoch [014/100] - Train Loss: 0.6284 | Train Acc: 75.05% | Val Loss: 0.7889 | Val Acc: 64.02% | Val Dung sai ±1: 95.56%
+  Epoch [015/100] - Train Loss: 0.5721 | Train Acc: 76.49% | Val Loss: 0.7826 | Val Acc: 61.45% | Val Dung sai ±1: 97.43%
+  Epoch [016/100] - Train Loss: 0.5686 | Train Acc: 78.53% | Val Loss: 0.9042 | Val Acc: 59.81% | Val Dung sai ±1: 95.33%
+  Epoch [017/100] - Train Loss: 0.5504 | Train Acc: 80.17% | Val Loss: 2.1910 | Val Acc: 50.93% | Val Dung sai ±1: 77.57%
+  Epoch [018/100] - Train Loss: 0.5399 | Train Acc: 79.91% | Val Loss: 1.0791 | Val Acc: 53.50% | Val Dung sai ±1: 95.56%
+  Epoch [019/100] - Train Loss: 0.5011 | Train Acc: 82.67% | Val Loss: 0.9311 | Val Acc: 66.82% | Val Dung sai ±1: 96.03%
+  Epoch [020/100] - Train Loss: 0.4941 | Train Acc: 83.85% | Val Loss: 2.2870 | Val Acc: 50.70% | Val Dung sai ±1: 78.04%
+  Epoch [021/100] - Train Loss: 0.4933 | Train Acc: 84.11% | Val Loss: 1.2150 | Val Acc: 53.27% | Val Dung sai ±1: 97.90%
+  Epoch [022/100] - Train Loss: 0.4541 | Train Acc: 86.41% | Val Loss: 1.2064 | Val Acc: 58.64% | Val Dung sai ±1: 96.96%
+  Epoch [023/100] - Train Loss: 0.4761 | Train Acc: 85.03% | Val Loss: 0.8533 | Val Acc: 64.49% | Val Dung sai ±1: 96.96%
+  Epoch [024/100] - Train Loss: 0.4339 | Train Acc: 85.75% | Val Loss: 1.4581 | Val Acc: 62.15% | Val Dung sai ±1: 90.42%
+  Epoch [025/100] - Train Loss: 0.4106 | Train Acc: 88.44% | Val Loss: 1.1845 | Val Acc: 61.45% | Val Dung sai ±1: 97.66%
+  Epoch [026/100] - Train Loss: 0.4094 | Train Acc: 89.49% | Val Loss: 0.9091 | Val Acc: 65.42% | Val Dung sai ±1: 95.56%
+  Epoch [027/100] - Train Loss: 0.4071 | Train Acc: 89.10% | Val Loss: 0.8965 | Val Acc: 66.36% | Val Dung sai ±1: 96.96%
+  Epoch [028/100] - Train Loss: 0.3972 | Train Acc: 90.28% | Val Loss: 0.9860 | Val Acc: 65.89% | Val Dung sai ±1: 97.66%
+  Epoch [029/100] - Train Loss: 0.3764 | Train Acc: 91.20% | Val Loss: 1.6320 | Val Acc: 49.07% | Val Dung sai ±1: 82.48%
+  Epoch [030/100] - Train Loss: 0.3845 | Train Acc: 90.61% | Val Loss: 2.5168 | Val Acc: 41.59% | Val Dung sai ±1: 80.61%
+  Epoch [031/100] - Train Loss: 0.3760 | Train Acc: 90.94% | Val Loss: 2.8654 | Val Acc: 39.49% | Val Dung sai ±1: 73.36%
+  Epoch [032/100] - Train Loss: 0.3639 | Train Acc: 92.25% | Val Loss: 0.9660 | Val Acc: 64.02% | Val Dung sai ±1: 95.79%
+  Epoch [033/100] - Train Loss: 0.3655 | Train Acc: 92.12% | Val Loss: 0.8010 | Val Acc: 67.76% | Val Dung sai ±1: 98.13%
+  Epoch [034/100] - Train Loss: 0.3727 | Train Acc: 91.60% | Val Loss: 1.0324 | Val Acc: 59.81% | Val Dung sai ±1: 96.96%
+  Epoch [035/100] - Train Loss: 0.3576 | Train Acc: 92.58% | Val Loss: 0.9950 | Val Acc: 62.38% | Val Dung sai ±1: 98.13%
+  Epoch [036/100] - Train Loss: 0.3242 | Train Acc: 94.42% | Val Loss: 1.0374 | Val Acc: 61.68% | Val Dung sai ±1: 96.73%
+  Epoch [037/100] - Train Loss: 0.3243 | Train Acc: 94.29% | Val Loss: 0.9214 | Val Acc: 67.06% | Val Dung sai ±1: 97.20%
+  Epoch [038/100] - Train Loss: 0.3225 | Train Acc: 94.16% | Val Loss: 1.6716 | Val Acc: 48.36% | Val Dung sai ±1: 88.55%
+  Epoch [039/100] - Train Loss: 0.3113 | Train Acc: 95.47% | Val Loss: 1.1311 | Val Acc: 61.45% | Val Dung sai ±1: 96.50%
+  Epoch [040/100] - Train Loss: 0.3316 | Train Acc: 94.29% | Val Loss: 1.4825 | Val Acc: 52.34% | Val Dung sai ±1: 92.99%
+  Epoch [041/100] - Train Loss: 0.3037 | Train Acc: 95.34% | Val Loss: 1.0601 | Val Acc: 61.68% | Val Dung sai ±1: 98.13%
+  Epoch [042/100] - Train Loss: 0.3009 | Train Acc: 95.67% | Val Loss: 1.2906 | Val Acc: 56.31% | Val Dung sai ±1: 96.26%
+  Epoch [043/100] - Train Loss: 0.3209 | Train Acc: 94.42% | Val Loss: 1.4317 | Val Acc: 56.78% | Val Dung sai ±1: 96.26%
+  Epoch [044/100] - Train Loss: 0.2922 | Train Acc: 96.52% | Val Loss: 0.9897 | Val Acc: 61.68% | Val Dung sai ±1: 97.90%
+  Epoch [045/100] - Train Loss: 0.2716 | Train Acc: 97.44% | Val Loss: 1.0651 | Val Acc: 66.59% | Val Dung sai ±1: 96.26%
+  Epoch [046/100] - Train Loss: 0.2840 | Train Acc: 96.65% | Val Loss: 0.8943 | Val Acc: 66.36% | Val Dung sai ±1: 99.53%
+  Epoch [047/100] - Train Loss: 0.2723 | Train Acc: 97.57% | Val Loss: 0.8923 | Val Acc: 67.29% | Val Dung sai ±1: 97.66%
+  Epoch [048/100] - Train Loss: 0.3047 | Train Acc: 95.21% | Val Loss: 1.1087 | Val Acc: 63.08% | Val Dung sai ±1: 95.79%
+  Epoch [049/100] - Train Loss: 0.2755 | Train Acc: 97.37% | Val Loss: 0.9268 | Val Acc: 65.89% | Val Dung sai ±1: 99.30%
+  Epoch [050/100] - Train Loss: 0.2668 | Train Acc: 98.36% | Val Loss: 0.9068 | Val Acc: 68.69% | Val Dung sai ±1: 96.03%
+  -> Early stopping tại epoch 50 (Validation loss tối ưu đạt tại 15).
+  => Kết quả Tối ưu Fold 1: Val Loss = 0.7826 | Top-1 Acc = 61.45% | Dung sai ±1 = 97.43%
+
+>>> [FOLD 2/5]: Train 1578 mẫu (20 files) | Val 373 mẫu (5 files)
+  Epoch [001/100] - Train Loss: 1.3576 | Train Acc: 40.56% | Val Loss: 1.0972 | Val Acc: 50.94% | Val Dung sai ±1: 92.76%
+  Epoch [002/100] - Train Loss: 1.0478 | Train Acc: 55.89% | Val Loss: 1.1337 | Val Acc: 51.47% | Val Dung sai ±1: 83.38%
+  Epoch [003/100] - Train Loss: 0.9325 | Train Acc: 58.49% | Val Loss: 1.0154 | Val Acc: 46.11% | Val Dung sai ±1: 97.05%
+  Epoch [004/100] - Train Loss: 0.8528 | Train Acc: 61.91% | Val Loss: 0.9113 | Val Acc: 54.69% | Val Dung sai ±1: 95.44%
+  Epoch [005/100] - Train Loss: 0.8371 | Train Acc: 63.62% | Val Loss: 1.1112 | Val Acc: 49.33% | Val Dung sai ±1: 93.03%
+  Epoch [006/100] - Train Loss: 0.7913 | Train Acc: 66.10% | Val Loss: 1.6113 | Val Acc: 42.90% | Val Dung sai ±1: 54.96%
+  Epoch [007/100] - Train Loss: 0.7403 | Train Acc: 67.81% | Val Loss: 0.9610 | Val Acc: 54.96% | Val Dung sai ±1: 92.49%
+  Epoch [008/100] - Train Loss: 0.7435 | Train Acc: 68.82% | Val Loss: 0.8276 | Val Acc: 60.32% | Val Dung sai ±1: 97.59%
+  Epoch [009/100] - Train Loss: 0.7061 | Train Acc: 71.67% | Val Loss: 0.9065 | Val Acc: 53.89% | Val Dung sai ±1: 97.05%
+  Epoch [010/100] - Train Loss: 0.7000 | Train Acc: 70.09% | Val Loss: 1.1037 | Val Acc: 53.35% | Val Dung sai ±1: 94.64%
+  Epoch [011/100] - Train Loss: 0.6769 | Train Acc: 72.81% | Val Loss: 1.6774 | Val Acc: 42.63% | Val Dung sai ±1: 91.42%
+  Epoch [012/100] - Train Loss: 0.6450 | Train Acc: 74.71% | Val Loss: 0.9123 | Val Acc: 57.10% | Val Dung sai ±1: 96.51%
+  Epoch [013/100] - Train Loss: 0.6066 | Train Acc: 74.97% | Val Loss: 1.4571 | Val Acc: 44.77% | Val Dung sai ±1: 95.71%
+  Epoch [014/100] - Train Loss: 0.5761 | Train Acc: 78.14% | Val Loss: 0.9502 | Val Acc: 64.61% | Val Dung sai ±1: 93.03%
+  Epoch [015/100] - Train Loss: 0.5631 | Train Acc: 79.53% | Val Loss: 1.0082 | Val Acc: 59.79% | Val Dung sai ±1: 96.78%
+  Epoch [016/100] - Train Loss: 0.5619 | Train Acc: 79.78% | Val Loss: 1.1413 | Val Acc: 60.05% | Val Dung sai ±1: 97.86%
+  Epoch [017/100] - Train Loss: 0.5521 | Train Acc: 79.21% | Val Loss: 1.4717 | Val Acc: 49.60% | Val Dung sai ±1: 95.44%
+  Epoch [018/100] - Train Loss: 0.4894 | Train Acc: 84.47% | Val Loss: 0.9986 | Val Acc: 58.98% | Val Dung sai ±1: 97.32%
+  Epoch [019/100] - Train Loss: 0.5041 | Train Acc: 82.89% | Val Loss: 2.4901 | Val Acc: 40.75% | Val Dung sai ±1: 88.20%
+  Epoch [020/100] - Train Loss: 0.4978 | Train Acc: 83.78% | Val Loss: 1.0721 | Val Acc: 57.10% | Val Dung sai ±1: 94.91%
+  Epoch [021/100] - Train Loss: 0.4927 | Train Acc: 84.47% | Val Loss: 0.9027 | Val Acc: 63.54% | Val Dung sai ±1: 97.32%
+  Epoch [022/100] - Train Loss: 0.4482 | Train Acc: 87.01% | Val Loss: 1.2187 | Val Acc: 50.13% | Val Dung sai ±1: 97.86%
+  Epoch [023/100] - Train Loss: 0.4424 | Train Acc: 86.88% | Val Loss: 0.8894 | Val Acc: 63.00% | Val Dung sai ±1: 98.39%
+  Epoch [024/100] - Train Loss: 0.3956 | Train Acc: 89.92% | Val Loss: 1.3833 | Val Acc: 49.60% | Val Dung sai ±1: 88.47%
+  Epoch [025/100] - Train Loss: 0.4234 | Train Acc: 88.09% | Val Loss: 1.0199 | Val Acc: 60.05% | Val Dung sai ±1: 96.25%
+  Epoch [026/100] - Train Loss: 0.4138 | Train Acc: 89.10% | Val Loss: 1.0624 | Val Acc: 58.45% | Val Dung sai ±1: 97.32%
+  Epoch [027/100] - Train Loss: 0.4022 | Train Acc: 89.04% | Val Loss: 1.1733 | Val Acc: 53.35% | Val Dung sai ±1: 97.59%
+  Epoch [028/100] - Train Loss: 0.3895 | Train Acc: 89.67% | Val Loss: 1.1415 | Val Acc: 61.39% | Val Dung sai ±1: 97.05%
+  Epoch [029/100] - Train Loss: 0.3730 | Train Acc: 91.38% | Val Loss: 1.1504 | Val Acc: 52.01% | Val Dung sai ±1: 98.12%
+  Epoch [030/100] - Train Loss: 0.3619 | Train Acc: 92.21% | Val Loss: 0.8795 | Val Acc: 73.19% | Val Dung sai ±1: 94.10%
+  Epoch [031/100] - Train Loss: 0.3386 | Train Acc: 93.47% | Val Loss: 1.1195 | Val Acc: 54.96% | Val Dung sai ±1: 98.66%
+  Epoch [032/100] - Train Loss: 0.3319 | Train Acc: 93.73% | Val Loss: 0.8502 | Val Acc: 68.90% | Val Dung sai ±1: 98.39%
+  Epoch [033/100] - Train Loss: 0.3321 | Train Acc: 93.47% | Val Loss: 0.8047 | Val Acc: 73.73% | Val Dung sai ±1: 96.78%
+  Epoch [034/100] - Train Loss: 0.3217 | Train Acc: 94.74% | Val Loss: 1.0855 | Val Acc: 63.54% | Val Dung sai ±1: 95.44%
+  Epoch [035/100] - Train Loss: 0.3211 | Train Acc: 94.74% | Val Loss: 1.0631 | Val Acc: 57.91% | Val Dung sai ±1: 98.93%
+  Epoch [036/100] - Train Loss: 0.3301 | Train Acc: 94.30% | Val Loss: 0.7863 | Val Acc: 69.71% | Val Dung sai ±1: 98.93%
+  Epoch [037/100] - Train Loss: 0.3199 | Train Acc: 95.12% | Val Loss: 0.8671 | Val Acc: 71.58% | Val Dung sai ±1: 98.39%
+  Epoch [038/100] - Train Loss: 0.3086 | Train Acc: 95.56% | Val Loss: 1.2333 | Val Acc: 57.10% | Val Dung sai ±1: 98.39%
+  Epoch [039/100] - Train Loss: 0.2905 | Train Acc: 96.32% | Val Loss: 1.0255 | Val Acc: 56.57% | Val Dung sai ±1: 98.93%
+  Epoch [040/100] - Train Loss: 0.2935 | Train Acc: 96.26% | Val Loss: 0.9180 | Val Acc: 62.73% | Val Dung sai ±1: 98.93%
+  Epoch [041/100] - Train Loss: 0.2967 | Train Acc: 95.82% | Val Loss: 1.3073 | Val Acc: 58.18% | Val Dung sai ±1: 95.44%
+  Epoch [042/100] - Train Loss: 0.2885 | Train Acc: 96.45% | Val Loss: 1.1603 | Val Acc: 55.23% | Val Dung sai ±1: 97.59%
+  Epoch [043/100] - Train Loss: 0.2794 | Train Acc: 97.40% | Val Loss: 1.1716 | Val Acc: 54.96% | Val Dung sai ±1: 98.66%
+  Epoch [044/100] - Train Loss: 0.3026 | Train Acc: 96.20% | Val Loss: 1.1958 | Val Acc: 52.82% | Val Dung sai ±1: 98.93%
+  Epoch [045/100] - Train Loss: 0.2685 | Train Acc: 97.66% | Val Loss: 1.3320 | Val Acc: 54.96% | Val Dung sai ±1: 98.12%
+  Epoch [046/100] - Train Loss: 0.2843 | Train Acc: 96.58% | Val Loss: 1.2424 | Val Acc: 57.91% | Val Dung sai ±1: 96.51%
+  Epoch [047/100] - Train Loss: 0.2564 | Train Acc: 98.61% | Val Loss: 0.9980 | Val Acc: 67.02% | Val Dung sai ±1: 97.32%
+  Epoch [048/100] - Train Loss: 0.2620 | Train Acc: 98.48% | Val Loss: 0.9145 | Val Acc: 64.88% | Val Dung sai ±1: 98.93%
+  Epoch [049/100] - Train Loss: 0.2683 | Train Acc: 97.91% | Val Loss: 1.0148 | Val Acc: 59.52% | Val Dung sai ±1: 99.20%
+  Epoch [050/100] - Train Loss: 0.2516 | Train Acc: 99.24% | Val Loss: 1.0379 | Val Acc: 61.39% | Val Dung sai ±1: 99.46%
+  Epoch [051/100] - Train Loss: 0.2483 | Train Acc: 99.11% | Val Loss: 1.1212 | Val Acc: 60.59% | Val Dung sai ±1: 98.66%
+  Epoch [052/100] - Train Loss: 0.2591 | Train Acc: 98.35% | Val Loss: 1.1824 | Val Acc: 57.91% | Val Dung sai ±1: 98.66%
+  Epoch [053/100] - Train Loss: 0.2566 | Train Acc: 98.48% | Val Loss: 1.2148 | Val Acc: 50.94% | Val Dung sai ±1: 99.46%
+  Epoch [054/100] - Train Loss: 0.2470 | Train Acc: 99.05% | Val Loss: 1.2388 | Val Acc: 58.98% | Val Dung sai ±1: 98.39%
+  Epoch [055/100] - Train Loss: 0.2478 | Train Acc: 99.11% | Val Loss: 1.0150 | Val Acc: 65.42% | Val Dung sai ±1: 97.32%
+  Epoch [056/100] - Train Loss: 0.2467 | Train Acc: 99.30% | Val Loss: 1.0946 | Val Acc: 58.98% | Val Dung sai ±1: 98.66%
+  Epoch [057/100] - Train Loss: 0.2390 | Train Acc: 99.37% | Val Loss: 1.1195 | Val Acc: 58.45% | Val Dung sai ±1: 98.93%
+  Epoch [058/100] - Train Loss: 0.2462 | Train Acc: 99.11% | Val Loss: 0.9899 | Val Acc: 61.39% | Val Dung sai ±1: 98.93%
+  Epoch [059/100] - Train Loss: 0.2436 | Train Acc: 99.37% | Val Loss: 0.9368 | Val Acc: 65.42% | Val Dung sai ±1: 98.66%
+  Epoch [060/100] - Train Loss: 0.2408 | Train Acc: 99.37% | Val Loss: 1.1152 | Val Acc: 56.30% | Val Dung sai ±1: 99.20%
+  Epoch [061/100] - Train Loss: 0.2412 | Train Acc: 99.68% | Val Loss: 0.9932 | Val Acc: 61.93% | Val Dung sai ±1: 99.73%
+  Epoch [062/100] - Train Loss: 0.2467 | Train Acc: 98.80% | Val Loss: 1.0784 | Val Acc: 59.25% | Val Dung sai ±1: 98.93%
+  Epoch [063/100] - Train Loss: 0.2364 | Train Acc: 99.62% | Val Loss: 1.0336 | Val Acc: 64.34% | Val Dung sai ±1: 98.66%
+  Epoch [064/100] - Train Loss: 0.2372 | Train Acc: 99.68% | Val Loss: 0.8903 | Val Acc: 64.88% | Val Dung sai ±1: 98.93%
+  Epoch [065/100] - Train Loss: 0.2365 | Train Acc: 99.75% | Val Loss: 0.9896 | Val Acc: 63.00% | Val Dung sai ±1: 98.93%
+  Epoch [066/100] - Train Loss: 0.2386 | Train Acc: 99.43% | Val Loss: 0.9319 | Val Acc: 65.42% | Val Dung sai ±1: 97.86%
+  Epoch [067/100] - Train Loss: 0.2397 | Train Acc: 99.43% | Val Loss: 1.0797 | Val Acc: 62.47% | Val Dung sai ±1: 97.32%
+  Epoch [068/100] - Train Loss: 0.2446 | Train Acc: 99.18% | Val Loss: 1.0251 | Val Acc: 60.59% | Val Dung sai ±1: 99.46%
+  Epoch [069/100] - Train Loss: 0.2378 | Train Acc: 99.68% | Val Loss: 0.8687 | Val Acc: 67.83% | Val Dung sai ±1: 97.86%
+  Epoch [070/100] - Train Loss: 0.2404 | Train Acc: 99.49% | Val Loss: 0.9396 | Val Acc: 66.49% | Val Dung sai ±1: 98.39%
+  Epoch [071/100] - Train Loss: 0.2356 | Train Acc: 99.68% | Val Loss: 0.9442 | Val Acc: 66.76% | Val Dung sai ±1: 98.39%
+  -> Early stopping tại epoch 71 (Validation loss tối ưu đạt tại 36).
+  => Kết quả Tối ưu Fold 2: Val Loss = 0.7863 | Top-1 Acc = 69.71% | Dung sai ±1 = 98.93%
+
+>>> [FOLD 3/5]: Train 1574 mẫu (20 files) | Val 377 mẫu (5 files)
+  Epoch [001/100] - Train Loss: 1.3043 | Train Acc: 40.66% | Val Loss: 1.7110 | Val Acc: 39.79% | Val Dung sai ±1: 64.99%
+  Epoch [002/100] - Train Loss: 0.9589 | Train Acc: 56.04% | Val Loss: 1.3045 | Val Acc: 29.97% | Val Dung sai ±1: 71.88%
+  Epoch [003/100] - Train Loss: 0.8645 | Train Acc: 59.09% | Val Loss: 1.7245 | Val Acc: 19.10% | Val Dung sai ±1: 55.97%
+  Epoch [004/100] - Train Loss: 0.7945 | Train Acc: 63.66% | Val Loss: 1.4095 | Val Acc: 30.24% | Val Dung sai ±1: 77.45%
+  Epoch [005/100] - Train Loss: 0.7904 | Train Acc: 64.10% | Val Loss: 1.5718 | Val Acc: 48.54% | Val Dung sai ±1: 78.25%
+  Epoch [006/100] - Train Loss: 0.7568 | Train Acc: 67.34% | Val Loss: 1.9557 | Val Acc: 23.61% | Val Dung sai ±1: 75.60%
+  Epoch [007/100] - Train Loss: 0.7057 | Train Acc: 69.63% | Val Loss: 2.7906 | Val Acc: 43.24% | Val Dung sai ±1: 61.80%
+  Epoch [008/100] - Train Loss: 0.6951 | Train Acc: 71.28% | Val Loss: 1.0681 | Val Acc: 51.19% | Val Dung sai ±1: 94.96%
+  Epoch [009/100] - Train Loss: 0.6716 | Train Acc: 72.05% | Val Loss: 1.1389 | Val Acc: 52.52% | Val Dung sai ±1: 94.16%
+  Epoch [010/100] - Train Loss: 0.6251 | Train Acc: 75.29% | Val Loss: 1.5409 | Val Acc: 28.12% | Val Dung sai ±1: 88.59%
+  Epoch [011/100] - Train Loss: 0.6116 | Train Acc: 75.73% | Val Loss: 3.0148 | Val Acc: 38.99% | Val Dung sai ±1: 70.56%
+  Epoch [012/100] - Train Loss: 0.5875 | Train Acc: 77.45% | Val Loss: 1.2369 | Val Acc: 42.97% | Val Dung sai ±1: 92.31%
+  Epoch [013/100] - Train Loss: 0.5494 | Train Acc: 80.24% | Val Loss: 2.0297 | Val Acc: 41.11% | Val Dung sai ±1: 86.47%
+  Epoch [014/100] - Train Loss: 0.5234 | Train Acc: 81.96% | Val Loss: 1.5443 | Val Acc: 30.24% | Val Dung sai ±1: 91.51%
+  Epoch [015/100] - Train Loss: 0.4774 | Train Acc: 84.82% | Val Loss: 1.2353 | Val Acc: 42.97% | Val Dung sai ±1: 93.37%
+  Epoch [016/100] - Train Loss: 0.4968 | Train Acc: 84.24% | Val Loss: 1.8492 | Val Acc: 28.38% | Val Dung sai ±1: 85.41%
+  Epoch [017/100] - Train Loss: 0.4781 | Train Acc: 83.99% | Val Loss: 1.2976 | Val Acc: 44.83% | Val Dung sai ±1: 97.61%
+  Epoch [018/100] - Train Loss: 0.4545 | Train Acc: 85.83% | Val Loss: 1.3675 | Val Acc: 52.79% | Val Dung sai ±1: 94.16%
+  Epoch [019/100] - Train Loss: 0.4497 | Train Acc: 86.66% | Val Loss: 1.5036 | Val Acc: 47.21% | Val Dung sai ±1: 92.04%
+  Epoch [020/100] - Train Loss: 0.5131 | Train Acc: 83.86% | Val Loss: 1.9433 | Val Acc: 48.81% | Val Dung sai ±1: 89.39%
+  Epoch [021/100] - Train Loss: 0.4320 | Train Acc: 87.99% | Val Loss: 1.6048 | Val Acc: 42.44% | Val Dung sai ±1: 93.90%
+  Epoch [022/100] - Train Loss: 0.4066 | Train Acc: 89.96% | Val Loss: 1.8484 | Val Acc: 38.73% | Val Dung sai ±1: 90.19%
+  Epoch [023/100] - Train Loss: 0.4185 | Train Acc: 89.14% | Val Loss: 1.2919 | Val Acc: 48.28% | Val Dung sai ±1: 96.82%
+  Epoch [024/100] - Train Loss: 0.3865 | Train Acc: 90.72% | Val Loss: 1.6170 | Val Acc: 45.36% | Val Dung sai ±1: 94.96%
+  Epoch [025/100] - Train Loss: 0.3615 | Train Acc: 92.50% | Val Loss: 1.4899 | Val Acc: 42.97% | Val Dung sai ±1: 96.82%
+  Epoch [026/100] - Train Loss: 0.4025 | Train Acc: 89.64% | Val Loss: 1.4701 | Val Acc: 45.62% | Val Dung sai ±1: 96.82%
+  Epoch [027/100] - Train Loss: 0.3772 | Train Acc: 91.42% | Val Loss: 1.6617 | Val Acc: 45.09% | Val Dung sai ±1: 97.61%
+  Epoch [028/100] - Train Loss: 0.3533 | Train Acc: 92.69% | Val Loss: 1.6292 | Val Acc: 42.97% | Val Dung sai ±1: 94.43%
+  Epoch [029/100] - Train Loss: 0.3369 | Train Acc: 94.60% | Val Loss: 1.4546 | Val Acc: 50.40% | Val Dung sai ±1: 96.55%
+  Epoch [030/100] - Train Loss: 0.3232 | Train Acc: 95.17% | Val Loss: 2.3863 | Val Acc: 48.81% | Val Dung sai ±1: 88.59%
+  Epoch [031/100] - Train Loss: 0.3572 | Train Acc: 92.38% | Val Loss: 1.3819 | Val Acc: 49.87% | Val Dung sai ±1: 94.43%
+  Epoch [032/100] - Train Loss: 0.3416 | Train Acc: 93.90% | Val Loss: 1.5388 | Val Acc: 45.09% | Val Dung sai ±1: 95.49%
+  Epoch [033/100] - Train Loss: 0.3180 | Train Acc: 95.17% | Val Loss: 1.7052 | Val Acc: 40.85% | Val Dung sai ±1: 97.35%
+  Epoch [034/100] - Train Loss: 0.3028 | Train Acc: 96.12% | Val Loss: 1.4172 | Val Acc: 43.77% | Val Dung sai ±1: 97.88%
+  Epoch [035/100] - Train Loss: 0.3111 | Train Acc: 96.06% | Val Loss: 1.8691 | Val Acc: 43.24% | Val Dung sai ±1: 92.84%
+  Epoch [036/100] - Train Loss: 0.3046 | Train Acc: 96.76% | Val Loss: 1.5951 | Val Acc: 44.83% | Val Dung sai ±1: 96.29%
+  Epoch [037/100] - Train Loss: 0.2967 | Train Acc: 96.63% | Val Loss: 1.9675 | Val Acc: 32.36% | Val Dung sai ±1: 92.04%
+  Epoch [038/100] - Train Loss: 0.3040 | Train Acc: 96.63% | Val Loss: 1.9830 | Val Acc: 37.67% | Val Dung sai ±1: 92.31%
+  Epoch [039/100] - Train Loss: 0.2975 | Train Acc: 96.12% | Val Loss: 1.6077 | Val Acc: 44.30% | Val Dung sai ±1: 96.02%
+  Epoch [040/100] - Train Loss: 0.3062 | Train Acc: 95.87% | Val Loss: 1.6593 | Val Acc: 48.28% | Val Dung sai ±1: 95.49%
+  Epoch [041/100] - Train Loss: 0.2801 | Train Acc: 97.65% | Val Loss: 1.6443 | Val Acc: 42.18% | Val Dung sai ±1: 96.82%
+  Epoch [042/100] - Train Loss: 0.2775 | Train Acc: 97.40% | Val Loss: 1.7087 | Val Acc: 43.77% | Val Dung sai ±1: 96.82%
+  Epoch [043/100] - Train Loss: 0.2792 | Train Acc: 97.52% | Val Loss: 1.6832 | Val Acc: 41.91% | Val Dung sai ±1: 95.23%
+  -> Early stopping tại epoch 43 (Validation loss tối ưu đạt tại 8).
+  => Kết quả Tối ưu Fold 3: Val Loss = 1.0681 | Top-1 Acc = 51.19% | Dung sai ±1 = 94.96%
+
+>>> [FOLD 4/5]: Train 1536 mẫu (20 files) | Val 415 mẫu (5 files)
+  Epoch [001/100] - Train Loss: 1.3207 | Train Acc: 42.06% | Val Loss: 1.2211 | Val Acc: 39.52% | Val Dung sai ±1: 80.48%
+  Epoch [002/100] - Train Loss: 1.0312 | Train Acc: 54.23% | Val Loss: 1.0443 | Val Acc: 46.75% | Val Dung sai ±1: 91.08%
+  Epoch [003/100] - Train Loss: 0.9324 | Train Acc: 60.35% | Val Loss: 1.0208 | Val Acc: 40.24% | Val Dung sai ±1: 95.66%
+  Epoch [004/100] - Train Loss: 0.8373 | Train Acc: 62.76% | Val Loss: 0.9839 | Val Acc: 52.05% | Val Dung sai ±1: 95.66%
+  Epoch [005/100] - Train Loss: 0.8071 | Train Acc: 64.45% | Val Loss: 0.9223 | Val Acc: 55.18% | Val Dung sai ±1: 96.14%
+  Epoch [006/100] - Train Loss: 0.7484 | Train Acc: 67.84% | Val Loss: 0.9294 | Val Acc: 52.77% | Val Dung sai ±1: 92.77%
+  Epoch [007/100] - Train Loss: 0.7700 | Train Acc: 66.93% | Val Loss: 1.1166 | Val Acc: 34.70% | Val Dung sai ±1: 91.08%
+  Epoch [008/100] - Train Loss: 0.7131 | Train Acc: 69.79% | Val Loss: 1.2884 | Val Acc: 37.83% | Val Dung sai ±1: 85.06%
+  Epoch [009/100] - Train Loss: 0.6984 | Train Acc: 70.51% | Val Loss: 1.1899 | Val Acc: 53.25% | Val Dung sai ±1: 92.05%
+  Epoch [010/100] - Train Loss: 0.6525 | Train Acc: 72.53% | Val Loss: 1.0630 | Val Acc: 44.10% | Val Dung sai ±1: 92.53%
+  Epoch [011/100] - Train Loss: 0.6536 | Train Acc: 74.41% | Val Loss: 1.0676 | Val Acc: 44.82% | Val Dung sai ±1: 91.08%
+  Epoch [012/100] - Train Loss: 0.6220 | Train Acc: 75.78% | Val Loss: 0.9678 | Val Acc: 48.92% | Val Dung sai ±1: 94.46%
+  Epoch [013/100] - Train Loss: 0.5899 | Train Acc: 78.52% | Val Loss: 0.9620 | Val Acc: 52.77% | Val Dung sai ±1: 96.39%
+  Epoch [014/100] - Train Loss: 0.5692 | Train Acc: 79.62% | Val Loss: 1.5435 | Val Acc: 33.01% | Val Dung sai ±1: 83.13%
+  Epoch [015/100] - Train Loss: 0.5695 | Train Acc: 78.12% | Val Loss: 1.0111 | Val Acc: 51.81% | Val Dung sai ±1: 97.11%
+  Epoch [016/100] - Train Loss: 0.5557 | Train Acc: 79.95% | Val Loss: 1.1759 | Val Acc: 56.87% | Val Dung sai ±1: 94.46%
+  Epoch [017/100] - Train Loss: 0.5384 | Train Acc: 80.14% | Val Loss: 1.3618 | Val Acc: 38.31% | Val Dung sai ±1: 85.78%
+  Epoch [018/100] - Train Loss: 0.5062 | Train Acc: 84.51% | Val Loss: 1.1689 | Val Acc: 47.23% | Val Dung sai ±1: 94.22%
+  Epoch [019/100] - Train Loss: 0.5201 | Train Acc: 82.10% | Val Loss: 1.2452 | Val Acc: 50.36% | Val Dung sai ±1: 92.53%
+  Epoch [020/100] - Train Loss: 0.4450 | Train Acc: 86.78% | Val Loss: 1.9302 | Val Acc: 34.70% | Val Dung sai ±1: 83.86%
+  Epoch [021/100] - Train Loss: 0.4482 | Train Acc: 86.59% | Val Loss: 1.1022 | Val Acc: 51.33% | Val Dung sai ±1: 96.87%
+  Epoch [022/100] - Train Loss: 0.4540 | Train Acc: 86.52% | Val Loss: 1.3967 | Val Acc: 52.05% | Val Dung sai ±1: 94.22%
+  Epoch [023/100] - Train Loss: 0.4125 | Train Acc: 88.48% | Val Loss: 2.1184 | Val Acc: 37.35% | Val Dung sai ±1: 82.17%
+  Epoch [024/100] - Train Loss: 0.4411 | Train Acc: 86.20% | Val Loss: 1.0516 | Val Acc: 58.07% | Val Dung sai ±1: 95.66%
+  Epoch [025/100] - Train Loss: 0.4143 | Train Acc: 89.13% | Val Loss: 1.4113 | Val Acc: 48.67% | Val Dung sai ±1: 94.46%
+  Epoch [026/100] - Train Loss: 0.4003 | Train Acc: 90.36% | Val Loss: 1.1826 | Val Acc: 55.42% | Val Dung sai ±1: 98.31%
+  Epoch [027/100] - Train Loss: 0.3904 | Train Acc: 89.84% | Val Loss: 1.7307 | Val Acc: 42.41% | Val Dung sai ±1: 89.16%
+  Epoch [028/100] - Train Loss: 0.4048 | Train Acc: 90.04% | Val Loss: 1.0647 | Val Acc: 58.55% | Val Dung sai ±1: 97.83%
+  Epoch [029/100] - Train Loss: 0.3754 | Train Acc: 91.28% | Val Loss: 2.3903 | Val Acc: 34.70% | Val Dung sai ±1: 78.55%
+  Epoch [030/100] - Train Loss: 0.3705 | Train Acc: 91.86% | Val Loss: 1.4015 | Val Acc: 44.82% | Val Dung sai ±1: 96.14%
+  Epoch [031/100] - Train Loss: 0.3661 | Train Acc: 91.99% | Val Loss: 1.1617 | Val Acc: 48.67% | Val Dung sai ±1: 97.35%
+  Epoch [032/100] - Train Loss: 0.3705 | Train Acc: 91.02% | Val Loss: 1.9621 | Val Acc: 49.40% | Val Dung sai ±1: 94.94%
+  Epoch [033/100] - Train Loss: 0.3508 | Train Acc: 92.25% | Val Loss: 1.3142 | Val Acc: 53.49% | Val Dung sai ±1: 97.11%
+  Epoch [034/100] - Train Loss: 0.3516 | Train Acc: 91.99% | Val Loss: 1.2693 | Val Acc: 56.87% | Val Dung sai ±1: 97.35%
+  Epoch [035/100] - Train Loss: 0.3301 | Train Acc: 94.66% | Val Loss: 1.2189 | Val Acc: 53.49% | Val Dung sai ±1: 95.42%
+  Epoch [036/100] - Train Loss: 0.3298 | Train Acc: 93.88% | Val Loss: 1.3801 | Val Acc: 49.88% | Val Dung sai ±1: 99.28%
+  Epoch [037/100] - Train Loss: 0.3409 | Train Acc: 93.55% | Val Loss: 1.2127 | Val Acc: 50.12% | Val Dung sai ±1: 97.11%
+  Epoch [038/100] - Train Loss: 0.2960 | Train Acc: 96.16% | Val Loss: 1.1217 | Val Acc: 55.90% | Val Dung sai ±1: 98.31%
+  Epoch [039/100] - Train Loss: 0.2986 | Train Acc: 95.77% | Val Loss: 1.1575 | Val Acc: 53.25% | Val Dung sai ±1: 98.55%
+  Epoch [040/100] - Train Loss: 0.3047 | Train Acc: 95.70% | Val Loss: 1.2854 | Val Acc: 56.14% | Val Dung sai ±1: 97.83%
+  -> Early stopping tại epoch 40 (Validation loss tối ưu đạt tại 5).
+  => Kết quả Tối ưu Fold 4: Val Loss = 0.9223 | Top-1 Acc = 55.18% | Dung sai ±1 = 96.14%
+
+>>> [FOLD 5/5]: Train 1593 mẫu (21 files) | Val 358 mẫu (4 files)
+  Epoch [001/100] - Train Loss: 1.3464 | Train Acc: 40.49% | Val Loss: 1.2878 | Val Acc: 39.66% | Val Dung sai ±1: 68.72%
+  Epoch [002/100] - Train Loss: 0.9868 | Train Acc: 54.17% | Val Loss: 1.1702 | Val Acc: 52.51% | Val Dung sai ±1: 78.21%
+  Epoch [003/100] - Train Loss: 0.8896 | Train Acc: 59.07% | Val Loss: 1.1341 | Val Acc: 45.53% | Val Dung sai ±1: 89.39%
+  Epoch [004/100] - Train Loss: 0.8367 | Train Acc: 62.27% | Val Loss: 1.2815 | Val Acc: 20.11% | Val Dung sai ±1: 92.74%
+  Epoch [005/100] - Train Loss: 0.7653 | Train Acc: 66.48% | Val Loss: 1.1005 | Val Acc: 52.51% | Val Dung sai ±1: 87.71%
+  Epoch [006/100] - Train Loss: 0.7652 | Train Acc: 66.42% | Val Loss: 1.4803 | Val Acc: 39.94% | Val Dung sai ±1: 83.24%
+  Epoch [007/100] - Train Loss: 0.7628 | Train Acc: 65.41% | Val Loss: 1.1670 | Val Acc: 40.78% | Val Dung sai ±1: 84.64%
+  Epoch [008/100] - Train Loss: 0.7146 | Train Acc: 68.93% | Val Loss: 3.2619 | Val Acc: 35.75% | Val Dung sai ±1: 59.22%
+  Epoch [009/100] - Train Loss: 0.6779 | Train Acc: 70.94% | Val Loss: 1.3187 | Val Acc: 27.65% | Val Dung sai ±1: 95.81%
+  Epoch [010/100] - Train Loss: 0.6476 | Train Acc: 73.07% | Val Loss: 1.1206 | Val Acc: 53.91% | Val Dung sai ±1: 86.03%
+  Epoch [011/100] - Train Loss: 0.6361 | Train Acc: 74.14% | Val Loss: 1.1718 | Val Acc: 46.65% | Val Dung sai ±1: 94.97%
+  Epoch [012/100] - Train Loss: 0.6092 | Train Acc: 75.96% | Val Loss: 2.0041 | Val Acc: 30.45% | Val Dung sai ±1: 65.08%
+  Epoch [013/100] - Train Loss: 0.6006 | Train Acc: 76.84% | Val Loss: 1.2025 | Val Acc: 39.94% | Val Dung sai ±1: 93.02%
+  Epoch [014/100] - Train Loss: 0.5782 | Train Acc: 77.97% | Val Loss: 1.2960 | Val Acc: 44.69% | Val Dung sai ±1: 92.74%
+  Epoch [015/100] - Train Loss: 0.5253 | Train Acc: 81.80% | Val Loss: 2.1965 | Val Acc: 37.71% | Val Dung sai ±1: 78.77%
+  Epoch [016/100] - Train Loss: 0.5226 | Train Acc: 82.55% | Val Loss: 1.7040 | Val Acc: 40.22% | Val Dung sai ±1: 86.03%
+  Epoch [017/100] - Train Loss: 0.5141 | Train Acc: 81.29% | Val Loss: 1.6346 | Val Acc: 41.90% | Val Dung sai ±1: 86.87%
+  Epoch [018/100] - Train Loss: 0.4718 | Train Acc: 84.87% | Val Loss: 1.5284 | Val Acc: 37.15% | Val Dung sai ±1: 92.74%
+  Epoch [019/100] - Train Loss: 0.4802 | Train Acc: 85.25% | Val Loss: 1.3400 | Val Acc: 42.46% | Val Dung sai ±1: 91.34%
+  Epoch [020/100] - Train Loss: 0.4479 | Train Acc: 86.57% | Val Loss: 1.6118 | Val Acc: 45.25% | Val Dung sai ±1: 94.69%
+  Epoch [021/100] - Train Loss: 0.4538 | Train Acc: 86.38% | Val Loss: 1.2481 | Val Acc: 48.60% | Val Dung sai ±1: 94.13%
+  Epoch [022/100] - Train Loss: 0.4362 | Train Acc: 87.63% | Val Loss: 3.8648 | Val Acc: 35.75% | Val Dung sai ±1: 68.44%
+  Epoch [023/100] - Train Loss: 0.4583 | Train Acc: 87.07% | Val Loss: 1.2166 | Val Acc: 52.23% | Val Dung sai ±1: 88.55%
+  Epoch [024/100] - Train Loss: 0.4173 | Train Acc: 88.26% | Val Loss: 2.2303 | Val Acc: 36.87% | Val Dung sai ±1: 87.43%
+  Epoch [025/100] - Train Loss: 0.3811 | Train Acc: 91.46% | Val Loss: 2.1736 | Val Acc: 37.43% | Val Dung sai ±1: 88.55%
+  Epoch [026/100] - Train Loss: 0.3692 | Train Acc: 92.15% | Val Loss: 1.5885 | Val Acc: 31.28% | Val Dung sai ±1: 96.65%
+  Epoch [027/100] - Train Loss: 0.3883 | Train Acc: 90.65% | Val Loss: 1.2766 | Val Acc: 45.81% | Val Dung sai ±1: 94.13%
+  Epoch [028/100] - Train Loss: 0.3439 | Train Acc: 93.66% | Val Loss: 2.1284 | Val Acc: 43.85% | Val Dung sai ±1: 91.06%
+  Epoch [029/100] - Train Loss: 0.3360 | Train Acc: 94.10% | Val Loss: 1.9936 | Val Acc: 40.50% | Val Dung sai ±1: 91.06%
+  Epoch [030/100] - Train Loss: 0.4038 | Train Acc: 89.64% | Val Loss: 1.4660 | Val Acc: 41.34% | Val Dung sai ±1: 94.69%
+  Epoch [031/100] - Train Loss: 0.3507 | Train Acc: 92.66% | Val Loss: 1.3471 | Val Acc: 42.46% | Val Dung sai ±1: 93.02%
+  Epoch [032/100] - Train Loss: 0.3416 | Train Acc: 93.53% | Val Loss: 2.6061 | Val Acc: 39.94% | Val Dung sai ±1: 87.71%
+  Epoch [033/100] - Train Loss: 0.3300 | Train Acc: 94.22% | Val Loss: 1.7590 | Val Acc: 47.49% | Val Dung sai ±1: 92.46%
+  Epoch [034/100] - Train Loss: 0.3225 | Train Acc: 94.48% | Val Loss: 1.5829 | Val Acc: 37.71% | Val Dung sai ±1: 94.41%
+  Epoch [035/100] - Train Loss: 0.3256 | Train Acc: 93.85% | Val Loss: 1.5578 | Val Acc: 38.55% | Val Dung sai ±1: 93.85%
+  Epoch [036/100] - Train Loss: 0.3161 | Train Acc: 95.54% | Val Loss: 1.8395 | Val Acc: 43.30% | Val Dung sai ±1: 93.02%
+  Epoch [037/100] - Train Loss: 0.3154 | Train Acc: 95.23% | Val Loss: 1.7367 | Val Acc: 39.11% | Val Dung sai ±1: 94.69%
+  Epoch [038/100] - Train Loss: 0.3207 | Train Acc: 94.79% | Val Loss: 1.6115 | Val Acc: 43.85% | Val Dung sai ±1: 92.74%
+  Epoch [039/100] - Train Loss: 0.3117 | Train Acc: 94.92% | Val Loss: 1.7153 | Val Acc: 55.31% | Val Dung sai ±1: 88.55%
+  Epoch [040/100] - Train Loss: 0.3470 | Train Acc: 92.97% | Val Loss: 2.2275 | Val Acc: 29.33% | Val Dung sai ±1: 94.41%
+  -> Early stopping tại epoch 40 (Validation loss tối ưu đạt tại 5).
+  => Kết quả Tối ưu Fold 5: Val Loss = 1.1005 | Top-1 Acc = 52.51% | Dung sai ±1 = 87.71%
+
+======================================================================
+ĐÃ LƯU MÔ HÌNH TỐI ƯU VÀO: C:\Users\buiha\Desktop\counting 0_5\results\runs\20261209_004000_retrain\models\best_model.pth
+ĐÃ LƯU 5 CHECKPOINTS ENSEMBLE VÀO: C:\Users\buiha\Desktop\counting 0_5\results\runs\20261209_004000_retrain\models\ensemble
+======================================================================
+
+######################################################################
+BÁO CÁO ĐÁNH GIÁ TỔNG THỂ ARGMAX (OUT-OF-FOLD REPORT)
+######################################################################
+1. Độ chính xác tuyệt đối (Top-1 Accuracy):  58.07%
+2. Sai số tuyệt đối trung bình (MAE):        0.477 người
+3. Độ chính xác dung sai ±1 (chỉ số phụ):    95.18%
+4. Lỗi nghiêm trọng (|Sai số| >= 2 người):   4.82% (94/1951)
+----------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+     0 người     0.8964    0.9505    0.9227       182
+     1 người     0.7281    0.8601    0.7886       193
+     2 người     0.5366    0.5347    0.5357       288
+     3 người     0.4215    0.3355    0.3736       304
+     4 người     0.3641    0.3505    0.3571       428
+     5 người     0.6587    0.6978    0.6777       556
+
+    accuracy                         0.5807      1951
+   macro avg     0.6009    0.6215    0.6092      1951
+weighted avg     0.5681    0.5807    0.5729      1951
+
+[ĐỒ THỊ] Đã lưu ma trận nhầm lẫn tại: C:\Users\buiha\Desktop\counting 0_5\results\runs\20261209_004000_retrain\figures\confusion_matrix.png
+[ĐỒ THỊ] Đã lưu đường cong huấn luyện tại: C:\Users\buiha\Desktop\counting 0_5\results\runs\20261209_004000_retrain\figures\duong_cong_huan_luyen.png
+[BÁO CÁO] Đã lưu tóm tắt định lượng vào: C:\Users\buiha\Desktop\counting 0_5\results\runs\20261209_004000_retrain\metrics_summary.txt
+
+[DONE] Exit code: 0 | Total training time: 2843.6s (47.39 min)

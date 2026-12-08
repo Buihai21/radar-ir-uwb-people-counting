@@ -1,0 +1,6 @@
+﻿Fold,Số tệp kiểm định (Val files),Số mẫu kiểm định (Val windows),Top-1 Accuracy (%),MAE (người),Dung sai ±1 — chỉ số phụ (%),Lỗi nghiêm trọng ≥2 (%)
+Fold 1,6,428,61.45,0.414,97.43,2.57
+Fold 2,5,373,69.71,0.314,98.93,1.07
+Fold 3,5,377,51.19,0.546,94.96,5.04
+Fold 4,5,415,55.18,0.487,96.14,3.86
+Fold 5,4,358,52.51,0.637,87.71,12.29

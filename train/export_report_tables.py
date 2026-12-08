@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """
 Export verified plain-Argmax Out-Of-Fold (OOF) report tables and metrics summary
-from results/oof_probs.npy and data/cache/processed_dataset.npz.
-No post-prediction threshold calibration is used; prediction is plain argmax.
+from results/oof_probs.npy, results/history.csv, and data/cache/processed_dataset.npz.
+Zero hardcoded metrics. No post-prediction threshold calibration is used.
 """
 import os
 import sys
 import numpy as np
 import pandas as pd
 from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.model_selection import StratifiedGroupKFold
 
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if project_root not in sys.path:
@@ -23,7 +24,9 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() not in ('utf-8', 'utf8'):
 from main import config
 
 cached = np.load(config.CACHE_FILE)
+X = cached['X']
 y = cached['y']
+file_ids = cached['file_ids']
 probs = np.load(os.path.join(config.RESULTS_DIR, 'oof_probs.npy'))
 
 # Plain argmax predictions (only decision rule)
@@ -62,10 +65,10 @@ sev_cnt = int((abs_err >= 2).sum())
 mae_val = float(abs_err.mean())
 
 df_tol = pd.DataFrame({
-    'Chỉ số đánh giá (Plain Argmax OOF)': [
-        'Chính xác tuyệt đối Top-1 (Sai số 0 người)',
-        'Sai số tuyệt đối trung bình (MAE - người)',
-        'Dung sai ±1 người (chỉ số phụ cho bài toán thứ tự)',
+    'Chỉ số đánh giá (Plain Argmax OOF — Đánh giá ngoài fold)': [
+        'Top-1 Accuracy (Độ chính xác tuyệt đối — sai số 0 người)',
+        'MAE (Sai số tuyệt đối trung bình — người)',
+        'Dung sai ±1 người (chỉ số phụ cho bài toán đếm thứ tự)',
         'Lỗi nghiêm trọng (|Sai số| ≥ 2 người)',
         'Dung sai ±2 người'
     ],
@@ -87,7 +90,46 @@ df_tol = pd.DataFrame({
 tol_csv_path = os.path.join(tables_dir, 'tolerance_analysis.csv')
 df_tol.to_csv(tol_csv_path, index=False, encoding='utf-8-sig')
 
-# 4. Update results/metrics_summary.txt (plain argmax only, strip calibrated section)
+# 4. Per-Fold Validation Summary CSV (replaces unverified single-model matrix)
+sgkf = StratifiedGroupKFold(n_splits=config.N_SPLITS, shuffle=True, random_state=42)
+fold_rows = []
+for fold_idx, (_, val_idx) in enumerate(sgkf.split(X, y, groups=file_ids), 1):
+    y_f = y[val_idx]
+    p_f = preds[val_idx]
+    err_f = np.abs(p_f - y_f)
+    n_files_f = int(len(np.unique(file_ids[val_idx])))
+    fold_rows.append({
+        'Fold': f'Fold {fold_idx}',
+        'Số tệp kiểm định (Val files)': n_files_f,
+        'Số mẫu kiểm định (Val windows)': int(len(val_idx)),
+        'Top-1 Accuracy (%)': round(float((err_f == 0).mean()) * 100.0, 2),
+        'MAE (người)': round(float(err_f.mean()), 3),
+        'Dung sai ±1 — chỉ số phụ (%)': round(float((err_f <= 1).mean()) * 100.0, 2),
+        'Lỗi nghiêm trọng ≥2 (%)': round(float((err_f >= 2).mean()) * 100.0, 2),
+    })
+df_folds = pd.DataFrame(fold_rows)
+folds_csv_path = os.path.join(tables_dir, 'per_fold_summary.csv')
+df_folds.to_csv(folds_csv_path, index=False, encoding='utf-8-sig')
+
+# 5. Read Best Val Loss dynamically from results/history.csv (if present)
+hist_path = os.path.join(config.RESULTS_DIR, 'history.csv')
+best_val_loss_line = "Best Val Loss:         N/A (history.csv chưa có)"
+if os.path.exists(hist_path):
+    df_hist = pd.read_csv(hist_path)
+    if len(df_hist) > 0 and 'val_loss' in df_hist.columns:
+        min_single_row = df_hist.loc[df_hist['val_loss'].idxmin()]
+        min_ep_common = int(df_hist.groupby('fold')['epoch'].max().min())
+        df_common = df_hist[df_hist['epoch'] <= min_ep_common]
+        mean_by_ep = df_common.groupby('epoch')['val_loss'].mean()
+        best_mean_ep = int(mean_by_ep.idxmin())
+        best_mean_val = float(mean_by_ep.min())
+        best_val_loss_line = (
+            f"Best Val Loss (1 fold):   {float(min_single_row['val_loss']):.4f} "
+            f"(Fold {int(min_single_row['fold'])}, Epoch {int(min_single_row['epoch'])})\n"
+            f"Best Mean Val Loss (5F):  {best_mean_val:.4f} (Epoch {best_mean_ep})"
+        )
+
+# 6. Write results/metrics_summary.txt (plain argmax only)
 per_class_lines = []
 for cls_id in range(config.NUM_CLASSES):
     mask_c = (y == cls_id)
@@ -101,14 +143,17 @@ for cls_id in range(config.NUM_CLASSES):
 summary_path = os.path.join(config.RESULTS_DIR, 'metrics_summary.txt')
 with open(summary_path, 'w', encoding='utf-8') as f:
     f.write("BÁO CÁO KẾT QUẢ MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI) — PLAIN ARGMAX OOF\n")
-    f.write("=" * 60 + "\n")
-    f.write(f"Top-1 Accuracy:        {top1_cnt/n_total*100:.2f}% ({top1_cnt}/{n_total})\n")
-    f.write(f"MAE (people):          {mae_val:.3f}\n")
-    f.write(f"Tolerance ±1 Accuracy: {tol1_cnt/n_total*100:.2f}% ({tol1_cnt}/{n_total}) [secondary metric]\n")
-    f.write(f"Severe Error (>=2):    {sev_cnt/n_total*100:.2f}% ({sev_cnt}/{n_total})\n")
-    f.write("Best Val Loss:         0.7007\n\n")
+    f.write("=" * 64 + "\n")
+    f.write(f"Top-1 Accuracy (Độ chính xác tuyệt đối): {top1_cnt/n_total*100:.2f}% ({top1_cnt}/{n_total})\n")
+    f.write(f"MAE (Sai số tuyệt đối trung bình):       {mae_val:.3f} người\n")
+    f.write(f"Dung sai ±1 (chỉ số phụ):                {tol1_cnt/n_total*100:.2f}% ({tol1_cnt}/{n_total})\n")
+    f.write(f"Lỗi nghiêm trọng (>=2 người):            {sev_cnt/n_total*100:.2f}% ({sev_cnt}/{n_total})\n")
+    f.write(f"Dung sai ±2 người:                       {tol2_cnt/n_total*100:.2f}% ({tol2_cnt}/{n_total})\n")
+    f.write(f"{best_val_loss_line}\n\n")
     f.write("Per-class MAE & Severe Error (>=2):\n")
     f.write("\n".join(per_class_lines) + "\n\n")
+    f.write("Per-fold Validation Summary:\n")
+    f.write(df_folds.to_string(index=False) + "\n\n")
     f.write("Classification Report:\n")
     f.write(report_str + "\n\n")
     f.write("Confusion Matrix:\n")
@@ -118,6 +163,7 @@ print("Exported plain-Argmax tables & metrics summary:")
 print(f"1. {cm_csv_path}")
 print(f"2. {report_csv_path}")
 print(f"3. {tol_csv_path}")
-print(f"4. {summary_path}")
-print(f"Verified Argmax OOF: Top-1={top1_cnt/n_total*100:.2f}% | ±1={tol1_cnt/n_total*100:.2f}% | MAE={mae_val:.3f} | Severe>=2={sev_cnt/n_total*100:.2f}%")
+print(f"4. {folds_csv_path}")
+print(f"5. {summary_path}")
+print(f"Verified Argmax OOF: Top-1={top1_cnt/n_total*100:.2f}% | MAE={mae_val:.3f} | ±1={tol1_cnt/n_total*100:.2f}% | Severe>=2={sev_cnt/n_total*100:.2f}%")
 print(f"Macro F1={report_dict['macro avg']['f1-score']:.4f} | Weighted F1={report_dict['weighted avg']['f1-score']:.4f}")

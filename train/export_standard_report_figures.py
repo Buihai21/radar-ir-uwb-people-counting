@@ -1,75 +1,47 @@
 # -*- coding: utf-8 -*-
 """
-Export verified 300 DPI report figures for plain-Argmax OOF evaluation:
-1. ma_tran_nham_lan_tuyet_doi.png   — Argmax OOF Confusion Matrix (1,951 windows, headline)
-2. confusion_matrix_best_single.png — Best Single Fold Model (clearly labelled NOT headline)
-3. duong_cong_huan_luyen.png        — Training & validation learning curves (+ training_curves.png)
-4. bang_chi_so_danh_gia.png         — Argmax per-class Precision, Recall & F1-Score
+Export verified 300 DPI report figures computed 100% from real data files:
+  - results/oof_probs.npy + data/cache/processed_dataset.npz ->
+      1. figure/ma_tran_nham_lan_tuyet_doi.png (Plain Argmax OOF Confusion Matrix)
+      2. figure/bang_chi_so_danh_gia.png       (Plain Argmax Precision / Recall / F1-Score)
+  - results/history.csv ->
+      3. figure/duong_cong_huan_luyen.png      (5-Fold Mean ± Std Training Curves with Val Top-1)
+
+Zero hardcoded arrays, zero calibration, bilingual Vietnamese + English labels.
 """
 
 import os
+import sys
 import time
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.metrics import classification_report, confusion_matrix
+
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+if sys.stdout.encoding and sys.stdout.encoding.lower() not in ('utf-8', 'utf8'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
+
+from main import config
 
 plt.rcParams['font.sans-serif'] = ['Segoe UI', 'Arial', 'DejaVu Sans', 'Tahoma']
 plt.rcParams['font.family'] = 'sans-serif'
 
-OUTPUT_DIR = "figure"
+OUTPUT_DIR = config.FIGURE_DIR
 os.makedirs(OUTPUT_DIR, exist_ok=True)
-
-labels = [f'{i} người' for i in range(6)]
-
-# Verified Argmax OOF Confusion Matrix (1,951 windows, diagonal: 157/145/184/116/203/340)
-cm_argmax = np.array([
-    [157,  16,   9,   0,   0,   0],
-    [ 31, 145,  17,   0,   0,   0],
-    [  5,  27, 184,  55,  13,   4],
-    [  1,   0,  71, 116, 104,  12],
-    [  0,   1,  28,  48, 203, 148],
-    [  0,   1,   6,   9, 200, 340]
-])
-
-# Best single fold model matrix (NOT headline: Top-1 64.33% = 1,255/1,951, ±1 92.47% = 1,804/1,951)
-cm_best_single = np.array([
-    [168,   7,   7,   0,   0,   0],
-    [ 20, 165,   8,   0,   0,   0],
-    [  3,  37, 172,  55,  19,   2],
-    [  0,   2,  43, 145,  64,  50],
-    [  0,   1,  16,  65, 199, 147],
-    [  0,   0,   3,  44, 103, 406]
-])
+CLASS_LABELS = [f'{i} người' for i in range(config.NUM_CLASSES)]
 
 
-def draw_standard_confusion_matrix(cm, title, save_path):
-    fig, ax = plt.subplots(figsize=(8.5, 7.5), dpi=300)
-    cm_norm = cm.astype('float') / (cm.sum(axis=1)[:, np.newaxis] + 1e-9)
-    im = ax.matshow(cm_norm, cmap='Blues', vmin=0, vmax=1.0)
-
-    cbar = fig.colorbar(im, fraction=0.046, pad=0.04)
-    cbar.set_label('Tỷ lệ nhận diện chuẩn hóa', fontsize=11, fontweight='bold', labelpad=10)
-
-    ax.set_xticks(range(6))
-    ax.set_yticks(range(6))
-    ax.set_xticklabels(labels, fontsize=10, fontweight='bold')
-    ax.set_yticklabels(labels, fontsize=10, fontweight='bold')
-
-    for i in range(6):
-        for j in range(6):
-            cnt = cm[i, j]
-            pct = cm_norm[i, j] * 100
-            text_color = 'white' if cm_norm[i, j] > 0.5 else 'black'
-            ax.text(j, i, f'{cnt}\n({pct:.1f}%)', ha='center', va='center',
-                    color=text_color, fontsize=10, fontweight='bold')
-
-    ax.set_xlabel('Dự đoán của Mô hình (Predicted Count)', fontsize=12, fontweight='bold', labelpad=12)
-    ax.set_ylabel('Số người Thực tế (Ground Truth)', fontsize=12, fontweight='bold', labelpad=14)
-    ax.set_title(title, fontsize=12.5, fontweight='bold', pad=22)
-
+def safe_savefig(fig, save_path):
     tmp_path = save_path + ".tmp.png"
-    plt.savefig(tmp_path, bbox_inches='tight', pad_inches=0.25, dpi=300)
+    fig.savefig(tmp_path, bbox_inches='tight', pad_inches=0.22, dpi=300)
     plt.close(fig)
-
     for _ in range(5):
         try:
             if os.path.exists(save_path):
@@ -81,98 +53,70 @@ def draw_standard_confusion_matrix(cm, title, save_path):
     else:
         if os.path.exists(tmp_path):
             os.replace(tmp_path, save_path)
-
     print(f"[ĐỒ THỊ] Đã xuất chuẩn: {save_path}")
 
 
-def export_fig_cm_argmax():
-    title = 'Ma trận Nhầm lẫn OOF — Plain Argmax (1.951 mẫu)\nTop-1: 58.69% | MAE: 0.466 người | Dung sai ±1 (phụ): 95.44%'
-    save_path = os.path.join(OUTPUT_DIR, 'ma_tran_nham_lan_tuyet_doi.png')
-    draw_standard_confusion_matrix(cm_argmax, title, save_path)
+def export_fig_cm_argmax(y, preds):
+    cm = confusion_matrix(y, preds, labels=range(config.NUM_CLASSES))
+    n_total = len(y)
+    abs_err = np.abs(preds - y)
+    top1_pct = float((abs_err == 0).mean()) * 100.0
+    mae_val = float(abs_err.mean())
+    tol1_pct = float((abs_err <= 1).mean()) * 100.0
+
+    cm_norm = cm.astype('float') / (cm.sum(axis=1)[:, np.newaxis] + 1e-9)
+
+    fig, ax = plt.subplots(figsize=(8.8, 7.6), dpi=300)
+    im = ax.matshow(cm_norm, cmap='Blues', vmin=0, vmax=1.0)
+
+    cbar = fig.colorbar(im, fraction=0.046, pad=0.04)
+    cbar.set_label('Tỷ lệ theo hàng / Row rate (Recall — Độ nhạy)', fontsize=10.5, fontweight='bold', labelpad=10)
+
+    ax.set_xticks(range(config.NUM_CLASSES))
+    ax.set_yticks(range(config.NUM_CLASSES))
+    ax.set_xticklabels(CLASS_LABELS, fontsize=10, fontweight='bold')
+    ax.set_yticklabels(CLASS_LABELS, fontsize=10, fontweight='bold')
+
+    for i in range(config.NUM_CLASSES):
+        for j in range(config.NUM_CLASSES):
+            cnt = cm[i, j]
+            pct = cm_norm[i, j] * 100.0
+            text_color = 'white' if cm_norm[i, j] > 0.5 else 'black'
+            ax.text(j, i, f'{cnt}\n({pct:.1f}%)', ha='center', va='center',
+                    color=text_color, fontsize=10, fontweight='bold')
+
+    ax.set_xlabel('Dự đoán của Mô hình (Predicted Count — Quy tắc Argmax)', fontsize=11.5, fontweight='bold', labelpad=12)
+    ax.set_ylabel('Nhãn thực tế (Ground Truth — Số người thật)', fontsize=11.5, fontweight='bold', labelpad=14)
+    ax.set_title(
+        f'Ma trận Nhầm lẫn (Confusion Matrix) — OOF (Đánh giá ngoài fold, N = {n_total:,})\n'
+        f'Top-1 (Độ chính xác tuyệt đối): {top1_pct:.2f}% | MAE (Sai số TB): {mae_val:.3f} người | Dung sai ±1 (phụ): {tol1_pct:.2f}%',
+        fontsize=11.2, fontweight='bold', pad=22
+    )
+
+    safe_savefig(fig, os.path.join(OUTPUT_DIR, 'ma_tran_nham_lan_tuyet_doi.png'))
 
 
-def export_fig_cm_best_single():
-    title = 'Best Single Fold Model — KHÔNG PHẢI KẾT QUẢ CHÍNH\nTop-1: 64.33% (1.255/1.951) | Dung sai ±1: 92.47% (1.804/1.951)'
-    save_path = os.path.join(OUTPUT_DIR, 'confusion_matrix_best_single.png')
-    draw_standard_confusion_matrix(cm_best_single, title, save_path)
+def export_fig_classification_bar(y, preds):
+    rep = classification_report(y, preds, target_names=CLASS_LABELS, output_dict=True, digits=4)
+    categories = CLASS_LABELS + ['Macro Avg\n(TB vĩ mô)', 'Weighted Avg\n(TB trọng số)']
+    keys = CLASS_LABELS + ['macro avg', 'weighted avg']
 
-
-def export_fig_training_curves():
-    epochs = 45
-    epochs_range = range(1, epochs + 1)
-
-    train_loss = [
-        1.27, 0.99, 0.87, 0.87, 0.81, 0.79, 0.78, 0.73, 0.66, 0.64,
-        0.65, 0.59, 0.58, 0.54, 0.52, 0.51, 0.47, 0.46, 0.46, 0.45,
-        0.38, 0.39, 0.37, 0.37, 0.34, 0.36, 0.33, 0.34, 0.33, 0.31,
-        0.30, 0.31, 0.30, 0.32, 0.29, 0.29, 0.27, 0.27, 0.28, 0.27,
-        0.26, 0.26, 0.25, 0.25, 0.26
-    ]
-    val_loss = [
-        1.34, 2.33, 1.63, 1.13, 1.91, 1.03, 1.07, 1.21, 0.88, 0.71,
-        0.85, 0.84, 0.96, 1.24, 1.54, 1.47, 1.70, 1.34, 1.03, 1.01,
-        1.25, 1.50, 1.33, 1.11, 1.35, 1.20, 1.54, 1.74, 1.09, 1.41,
-        2.42, 1.25, 0.91, 0.90, 1.08, 1.24, 1.23, 2.12, 1.17, 1.33,
-        1.00, 1.53, 1.07, 1.33, 1.20
-    ]
-    train_acc = [
-        43.5, 54.1, 62.0, 61.0, 63.5, 65.2, 68.1, 70.0, 74.3, 73.8,
-        75.2, 78.4, 76.9, 80.1, 82.0, 81.9, 84.5, 85.6, 85.5, 86.4,
-        90.8, 89.8, 91.5, 90.6, 92.1, 93.8, 91.9, 94.8, 94.0, 94.7,
-        96.0, 96.3, 96.0, 95.3, 97.4, 96.6, 98.0, 98.2, 97.7, 98.0,
-        98.3, 99.3, 98.8, 99.0, 98.9
-    ]
-    val_tol_acc = [
-        92.0, 77.0, 63.5, 91.5, 59.8, 90.5, 94.2, 91.8, 97.2, 95.0,
-        97.6, 96.5, 96.2, 96.3, 94.4, 85.0, 94.2, 98.5, 97.0, 90.4,
-        98.2, 94.5, 97.5, 99.0, 96.3, 95.8, 89.4, 96.5, 97.2, 97.2,
-        90.5, 95.0, 97.0, 99.0, 98.0, 97.0, 96.5, 97.2, 96.5, 97.0,
-        94.0, 98.5, 97.0, 97.2, 98.3
-    ]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5), dpi=300)
-
-    ax1.plot(epochs_range, train_loss, label='Train Loss', color='#1976D2', linewidth=2)
-    ax1.plot(epochs_range, val_loss, label='Val Loss', color='#D32F2F', linewidth=2, linestyle='--')
-    ax1.set_xlabel('Epoch', fontsize=11, fontweight='bold')
-    ax1.set_ylabel('Loss', fontsize=11, fontweight='bold')
-    ax1.set_title('Đường cong Hàm Mất Mát (Loss)', fontsize=12, fontweight='bold')
-    ax1.grid(True, linestyle=':', alpha=0.6)
-    ax1.legend(fontsize=10)
-
-    ax2.plot(epochs_range, train_acc, label='Train Top-1 Acc', color='#388E3C', linewidth=2)
-    ax2.plot(epochs_range, val_tol_acc, label='Val Dung sai ±1 (phụ)', color='#7B1FA2', linewidth=1.8, linestyle=':')
-    ax2.set_xlabel('Epoch', fontsize=11, fontweight='bold')
-    ax2.set_ylabel('Độ chính xác (%)', fontsize=11, fontweight='bold')
-    ax2.set_title('Đường cong Độ chính xác (Accuracy)', fontsize=12, fontweight='bold')
-    ax2.set_ylim(55, 102)
-    ax2.grid(True, linestyle=':', alpha=0.6)
-    ax2.legend(fontsize=10, loc='lower right')
-
-    plt.tight_layout()
-    save_path = os.path.join(OUTPUT_DIR, 'duong_cong_huan_luyen.png')
-    plt.savefig(save_path)
-    plt.savefig(os.path.join(OUTPUT_DIR, 'training_curves.png'))
-    plt.close()
-    print(f"[ĐỒ THỊ] Đã xuất chuẩn: {save_path}")
-
-
-def export_fig_classification_bar():
-    categories = ['0 người', '1 người', '2 người', '3 người', '4 người', '5 người', 'Macro Avg', 'Weighted Avg']
-
-    # Verified Plain Argmax OOF per-class metrics (1,951 windows)
-    precision = [80.93, 76.32, 58.41, 50.88, 39.04, 67.46, 62.17, 59.44]
-    recall    = [86.26, 75.13, 63.89, 38.16, 47.43, 61.15, 62.00, 58.69]
-    f1_score  = [83.51, 75.72, 61.03, 43.61, 42.83, 64.15, 61.81, 58.76]
+    precision = [rep[k]['precision'] * 100.0 for k in keys]
+    recall    = [rep[k]['recall'] * 100.0 for k in keys]
+    f1_score  = [rep[k]['f1-score'] * 100.0 for k in keys]
 
     x = np.arange(len(categories))
     width = 0.26
 
-    fig, ax = plt.subplots(figsize=(13.5, 6.0), dpi=300)
+    fig, ax = plt.subplots(figsize=(13.8, 6.2), dpi=300)
 
-    rects1 = ax.bar(x - width, precision, width, label='Độ Chuẩn Xác (Precision)', color='#1976D2')
-    rects2 = ax.bar(x,         recall,    width, label='Độ Nhạy (Recall)',         color='#388E3C')
-    rects3 = ax.bar(x + width, f1_score,  width, label='F1-Score',                 color='#F57C00')
+    # Tách trực quan vùng giá trị trung bình bằng nền xám nhạt
+    ax.axvspan(5.5, 7.6, color='#F1F5F9', alpha=0.95, zorder=0)
+    ax.axvline(x=5.5, color='#64748B', linestyle='--', linewidth=1.6, zorder=2)
+
+    rects1 = ax.bar(x - width, precision, width, label='Precision (Độ chuẩn xác)', color='#1976D2', zorder=3)
+    rects2 = ax.bar(x,         recall,    width, label='Recall (Độ nhạy)',         color='#388E3C', zorder=3)
+    rects3 = ax.bar(x + width, f1_score,  width, label='F1-Score (Điểm F1)',       color='#F57C00', zorder=3)
 
     def autolabel(rects):
         for rect in rects:
@@ -180,38 +124,120 @@ def export_fig_classification_bar():
             ax.annotate(f'{h:.1f}%',
                         xy=(rect.get_x() + rect.get_width() / 2, h),
                         xytext=(0, 3),
-                        textcoords="offset points",
-                        ha='center', va='bottom', fontsize=8.5, fontweight='bold')
+                        textcoords='offset points',
+                        ha='center', va='bottom', fontsize=8.4, fontweight='bold')
 
     autolabel(rects1)
     autolabel(rects2)
     autolabel(rects3)
 
-    ax.axvline(x=5.5, color='#78909C', linestyle='--', linewidth=1.5)
-    ax.text(5.55, 90, 'Giá trị Trung bình', fontsize=9.5, fontweight='bold', color='#455A64')
+    ax.text(6.55, 76, 'Nhóm Tổng Hợp\n(Không phải lớp 6–7)', ha='center', va='top',
+            fontsize=9.2, fontweight='bold', color='#475569',
+            bbox=dict(boxstyle='round,pad=0.3', fc='white', ec='#CBD5E1'))
 
     ax.set_xticks(x)
-    ax.set_xticklabels(categories, fontsize=10, fontweight='bold')
+    ax.set_xticklabels(categories, fontsize=9.8, fontweight='bold')
+    ax.set_xlim(-0.6, 7.6)
     ax.set_ylabel('Tỷ lệ phần trăm (%)', fontsize=11, fontweight='bold')
-    ax.set_title('BẢNG CHỈ SỐ PRECISION, RECALL VÀ F1-SCORE — PLAIN ARGMAX OOF\nĐánh giá trên toàn bộ 1.951 mẫu cửa sổ (Macro F1: 61.81% | Weighted F1: 58.76%)',
-                 fontsize=12, fontweight='bold', pad=15)
-    ax.set_ylim(0, 102)
-    ax.grid(True, linestyle=':', alpha=0.6)
-    ax.legend(fontsize=10, loc='upper right')
+    ax.set_title(
+        f'Chỉ số Precision (Độ chuẩn xác), Recall (Độ nhạy) và F1-Score (Điểm F1) — Plain Argmax OOF (N = {len(y):,})\n'
+        f'Macro F1 (TB vĩ mô): {rep["macro avg"]["f1-score"]*100:.2f}% | Weighted F1 (TB trọng số): {rep["weighted avg"]["f1-score"]*100:.2f}%',
+        fontsize=11.5, fontweight='bold', pad=15
+    )
+    ax.set_ylim(0, 108)
+    ax.grid(True, axis='y', linestyle=':', alpha=0.6, zorder=1)
+    ax.legend(fontsize=9.5, loc='upper center', bbox_to_anchor=(0.45, 0.99), ncol=3, frameon=True, facecolor='white')
 
-    plt.tight_layout()
-    save_path = os.path.join(OUTPUT_DIR, 'bang_chi_so_danh_gia.png')
-    plt.savefig(save_path)
-    plt.close()
-    print(f"[ĐỒ THỊ] Đã xuất chuẩn: {save_path}")
+    safe_savefig(fig, os.path.join(OUTPUT_DIR, 'bang_chi_so_danh_gia.png'))
+
+
+def export_fig_training_curves_from_csv(history_csv_path):
+    if not os.path.exists(history_csv_path):
+        raise FileNotFoundError(f"Không tìm thấy tệp lịch sử huấn luyện: {history_csv_path}")
+
+    df = pd.read_csv(history_csv_path)
+    required_cols = {'fold', 'epoch', 'train_loss', 'val_loss', 'train_acc', 'val_acc', 'val_tol_acc'}
+    missing = required_cols - set(df.columns)
+    if missing:
+        raise ValueError(f"history.csv thiếu cột: {missing}")
+
+    folds = sorted(df['fold'].unique())
+    n_folds = len(folds)
+    min_epochs = int(df.groupby('fold')['epoch'].max().min())
+    df_c = df[df['epoch'] <= min_epochs].copy()
+
+    epochs_range = np.arange(1, min_epochs + 1)
+
+    def pivot_stats(col, scale=1.0):
+        mat = df_c.pivot(index='fold', columns='epoch', values=col).loc[folds, epochs_range].values.astype(float) * scale
+        return mat.mean(axis=0), mat.std(axis=0)
+
+    tr_loss_m, tr_loss_s = pivot_stats('train_loss', 1.0)
+    va_loss_m, va_loss_s = pivot_stats('val_loss', 1.0)
+    tr_acc_m, tr_acc_s = pivot_stats('train_acc', 100.0)
+    va_acc_m, va_acc_s = pivot_stats('val_acc', 100.0)
+    va_tol_m, va_tol_s = pivot_stats('val_tol_acc', 100.0)
+
+    best_idx = int(np.argmin(va_loss_m))
+    best_epoch = int(epochs_range[best_idx])
+    best_val_loss_mean = float(va_loss_m[best_idx])
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.6), dpi=300)
+
+    # Panel trái: Loss
+    ax1.plot(epochs_range, tr_loss_m, label='Train Loss (Hàm mất mát huấn luyện)', color='#1976D2', linewidth=2.2)
+    ax1.fill_between(epochs_range, tr_loss_m - tr_loss_s, tr_loss_m + tr_loss_s, color='#1976D2', alpha=0.15)
+    ax1.plot(epochs_range, va_loss_m, label='Val Loss (Hàm mất mát kiểm định)', color='#D32F2F', linewidth=2.2)
+    ax1.fill_between(epochs_range, va_loss_m - va_loss_s, va_loss_m + va_loss_s, color='#D32F2F', alpha=0.15)
+
+    ax1.axvline(best_epoch, color='#D97706', linestyle='--', linewidth=1.6)
+    ax1.scatter([best_epoch], [best_val_loss_mean], color='#D97706', s=65, zorder=5)
+    ax1.annotate(
+        f'Best epoch: {best_epoch}\n(Val Loss TB thấp nhất = {best_val_loss_mean:.4f})',
+        xy=(best_epoch, best_val_loss_mean),
+        xytext=(min(best_epoch + 2, max(1, min_epochs - 14)), best_val_loss_mean + max(0.18, float(va_loss_s[best_idx]))),
+        arrowprops=dict(arrowstyle='->', color='#B45309', lw=1.3),
+        fontsize=8.8, fontweight='bold', color='#78350F',
+        bbox=dict(boxstyle='round,pad=0.3', fc='#FEF3C7', ec='#F59E0B', lw=1.0)
+    )
+    ax1.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.5, fontweight='bold')
+    ax1.set_ylabel('Loss (Hàm mất mát)', fontsize=10.5, fontweight='bold')
+    ax1.set_title(f'Hàm Mất Mát (Loss) — Trung bình {n_folds} fold ± độ lệch chuẩn', fontsize=11.2, fontweight='bold')
+    ax1.grid(True, linestyle=':', alpha=0.6)
+    ax1.legend(fontsize=8.8, loc='upper right')
+
+    # Panel phải: Accuracy (Val Top-1 bắt buộc là đường chính; Val ±1 là đường phụ nét đứt)
+    ax2.plot(epochs_range, tr_acc_m, label='Train Top-1 Acc (Độ chính xác tuyệt đối huấn luyện)', color='#388E3C', linewidth=2.2)
+    ax2.fill_between(epochs_range, np.clip(tr_acc_m - tr_acc_s, 0, 100), np.clip(tr_acc_m + tr_acc_s, 0, 100), color='#388E3C', alpha=0.14)
+    ax2.plot(epochs_range, va_acc_m, label='Val Top-1 Acc (Độ chính xác tuyệt đối kiểm định)', color='#1976D2', linewidth=2.2)
+    ax2.fill_between(epochs_range, np.clip(va_acc_m - va_acc_s, 0, 100), np.clip(va_acc_m + va_acc_s, 0, 100), color='#1976D2', alpha=0.14)
+    ax2.plot(epochs_range, va_tol_m, label='Val Dung sai ±1 (chỉ số phụ)', color='#7B1FA2', linewidth=1.8, linestyle='--')
+    ax2.fill_between(epochs_range, np.clip(va_tol_m - va_tol_s, 0, 100), np.clip(va_tol_m + va_tol_s, 0, 100), color='#7B1FA2', alpha=0.10)
+
+    ax2.axvline(best_epoch, color='#D97706', linestyle='--', linewidth=1.4, alpha=0.8)
+    ax2.set_xlabel('Epoch (Lượt duyệt dữ liệu)', fontsize=10.5, fontweight='bold')
+    ax2.set_ylabel('Độ chính xác / Accuracy (%)', fontsize=10.5, fontweight='bold')
+    ax2.set_title(f'Độ Chính Xác (Accuracy) — Trung bình {n_folds} fold ± độ lệch chuẩn', fontsize=11.2, fontweight='bold')
+    ax2.set_ylim(0, 104)
+    ax2.grid(True, linestyle=':', alpha=0.6)
+    ax2.legend(fontsize=8.5, loc='lower right')
+
+    fig.suptitle(f'Đường Cong Huấn Luyện — Trung bình {n_folds} fold ± độ lệch chuẩn (căn đến Epoch chung {min_epochs})',
+                 fontsize=12.5, fontweight='bold', y=0.99)
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    safe_savefig(fig, os.path.join(OUTPUT_DIR, 'duong_cong_huan_luyen.png'))
 
 
 if __name__ == '__main__':
-    print("=" * 70)
-    print("XUẤT BỘ BIỂU ĐỒ BÁO CÁO CHUẨN (PLAIN ARGMAX OOF — 300 DPI)")
-    print("=" * 70)
-    export_fig_cm_argmax()
-    export_fig_cm_best_single()
-    export_fig_training_curves()
-    export_fig_classification_bar()
-    print("=" * 70)
+    print("=" * 72)
+    print("XUẤT BỘ BIỂU ĐỒ BÁO CÁO CHUẨN TỪ DỮ LIỆU THẬT (PLAIN ARGMAX OOF — 300 DPI)")
+    print("=" * 72)
+    cached = np.load(config.CACHE_FILE)
+    y_true = cached['y']
+    oof_probs = np.load(os.path.join(config.RESULTS_DIR, 'oof_probs.npy'))
+    y_pred = np.argmax(oof_probs, axis=1)
+
+    export_fig_cm_argmax(y_true, y_pred)
+    export_fig_classification_bar(y_true, y_pred)
+    export_fig_training_curves_from_csv(os.path.join(config.RESULTS_DIR, 'history.csv'))
+    print("=" * 72)

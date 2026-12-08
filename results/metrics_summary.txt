@@ -1,38 +1,48 @@
 BÁO CÁO KẾT QUẢ MÔ HÌNH ĐẾM NGƯỜI (0-5 NGƯỜI) — PLAIN ARGMAX OOF
-============================================================
-Top-1 Accuracy:        58.69% (1145/1951)
-MAE (people):          0.466
-Tolerance ±1 Accuracy: 95.44% (1862/1951) [secondary metric]
-Severe Error (>=2):    4.56% (89/1951)
-Best Val Loss:         0.7007
+================================================================
+Top-1 Accuracy (Độ chính xác tuyệt đối): 58.07% (1133/1951)
+MAE (Sai số tuyệt đối trung bình):       0.477 người
+Dung sai ±1 (chỉ số phụ):                95.18% (1857/1951)
+Lỗi nghiêm trọng (>=2 người):            4.82% (94/1951)
+Dung sai ±2 người:                       99.13% (1934/1951)
+Best Val Loss (1 fold):   0.7826 (Fold 1, Epoch 15)
+Best Mean Val Loss (5F):  1.0685 (Epoch 9)
 
 Per-class MAE & Severe Error (>=2):
-  0 người    | MAE: 0.187 | Severe (>=2):  4.95% (9/182)
-  1 người    | MAE: 0.249 | Severe (>=2):  0.00% (0/193)
-  2 người    | MAE: 0.451 | Severe (>=2):  7.64% (22/288)
-  3 người    | MAE: 0.664 | Severe (>=2):  4.28% (13/304)
-  4 người    | MAE: 0.596 | Severe (>=2):  6.78% (29/428)
-  5 người    | MAE: 0.432 | Severe (>=2):  2.88% (16/556)
+  0 người    | MAE: 0.066 | Severe (>=2):  1.65% (3/182)
+  1 người    | MAE: 0.145 | Severe (>=2):  0.52% (1/193)
+  2 người    | MAE: 0.566 | Severe (>=2):  7.64% (22/288)
+  3 người    | MAE: 0.753 | Severe (>=2):  7.89% (24/304)
+  4 người    | MAE: 0.720 | Severe (>=2):  7.01% (30/428)
+  5 người    | MAE: 0.342 | Severe (>=2):  2.52% (14/556)
+
+Per-fold Validation Summary:
+  Fold  Số tệp kiểm định (Val files)  Số mẫu kiểm định (Val windows)  Top-1 Accuracy (%)  MAE (người)  Dung sai ±1 — chỉ số phụ (%)  Lỗi nghiêm trọng ≥2 (%)
+Fold 1                             6                             428               61.45        0.414                         97.43                     2.57
+Fold 2                             5                             373               69.71        0.314                         98.93                     1.07
+Fold 3                             5                             377               51.19        0.546                         94.96                     5.04
+Fold 4                             5                             415               55.18        0.487                         96.14                     3.86
+Fold 5                             4                             358               52.51        0.637                         87.71                    12.29
 
 Classification Report:
               precision    recall  f1-score   support
 
-     0 người     0.8093    0.8626    0.8351       182
-     1 người     0.7632    0.7513    0.7572       193
-     2 người     0.5841    0.6389    0.6103       288
-     3 người     0.5088    0.3816    0.4361       304
-     4 người     0.3904    0.4743    0.4283       428
-     5 người     0.6746    0.6115    0.6415       556
+     0 người     0.8964    0.9505    0.9227       182
+     1 người     0.7281    0.8601    0.7886       193
+     2 người     0.5366    0.5347    0.5357       288
+     3 người     0.4215    0.3355    0.3736       304
+     4 người     0.3641    0.3505    0.3571       428
+     5 người     0.6587    0.6978    0.6777       556
 
-    accuracy                         0.5869      1951
-   macro avg     0.6217    0.6200    0.6181      1951
-weighted avg     0.5944    0.5869    0.5876      1951
+    accuracy                         0.5807      1951
+   macro avg     0.6009    0.6215    0.6092      1951
+weighted avg     0.5681    0.5807    0.5729      1951
 
 
 Confusion Matrix:
-[[157  16   9   0   0   0]
- [ 31 145  17   0   0   0]
- [  5  27 184  55  13   4]
- [  1   0  71 116 104  12]
- [  0   1  28  48 203 148]
- [  0   1   6   9 200 340]]
+[[173   6   3   0   0   0]
+ [ 13 166  13   1   0   0]
+ [  4  52 154  60  11   7]
+ [  3   3  81 102  97  18]
+ [  0   0  30  72 150 176]
+ [  0   1   6   7 154 388]]

@@ -1,6 +1,6 @@
-﻿Chỉ số đánh giá (Plain Argmax OOF),Số mẫu / Giá trị,Tỷ lệ (%)
-Chính xác tuyệt đối Top-1 (Sai số 0 người),1145/1951,58.69
-Sai số tuyệt đối trung bình (MAE - người),0.466,
-Dung sai ±1 người (chỉ số phụ cho bài toán thứ tự),1862/1951,95.44
-Lỗi nghiêm trọng (|Sai số| ≥ 2 người),89/1951,4.56
-Dung sai ±2 người,1938/1951,99.33
+﻿Chỉ số đánh giá (Plain Argmax OOF — Đánh giá ngoài fold),Số mẫu / Giá trị,Tỷ lệ (%)
+Top-1 Accuracy (Độ chính xác tuyệt đối — sai số 0 người),1133/1951,58.07
+MAE (Sai số tuyệt đối trung bình — người),0.477,
+Dung sai ±1 người (chỉ số phụ cho bài toán đếm thứ tự),1857/1951,95.18
+Lỗi nghiêm trọng (|Sai số| ≥ 2 người),94/1951,4.82
+Dung sai ±2 người,1934/1951,99.13
